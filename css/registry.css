@@ -151,13 +151,12 @@ main { min-width: 0; }
 #model-filters :is(.form-control, .form-select) { min-height: 40px; color: var(--text); border-color: var(--line); border-radius: 8px; font-size: 13px; }
 #model-filters .form-select { width: auto; font-weight: 650; }
 .list-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-.model-table { --bs-table-color: var(--text); --bs-table-border-color: var(--line); min-width: 770px; margin: 0; }
+.model-table { --bs-table-bg: var(--surface); --bs-table-color: var(--text); --bs-table-border-color: var(--line); min-width: 770px; margin: 0; }
 .model-table thead th { --bs-table-bg: #dfe6ee; color: var(--muted); padding: 12px 10px; font-size: 12px; white-space: nowrap; }
 .model-table tbody :is(th, td) { padding: 14px 10px; height: 76px; font-size: 13px; }
 .model-table tr > :first-child { padding-left: 20px; }
 .model-table tr > :last-child { padding-right: 20px; }
 .model-table tbody tr:hover > *, .model-table tbody tr:focus-within > * { --bs-table-bg: #f2f7fc; }
-.model-table tbody th { background: var(--surface); }
 .model-name { display: inline-flex; align-items: center; gap: 12px; color: var(--text); }
 .model-name:hover, .model-name:focus-visible { color: var(--blue); }
 .model-name .tile { border-radius: 8px; }
