@@ -38,7 +38,7 @@
   </aside>
   <main>
     <nav class="crumb" aria-label="頁面路徑">
-      <span>Model Registry</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon" aria-hidden="true" hidden><use href="#right"/></svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong><span class="ms-auto">示意資料</span>
+      <span>Model Registry</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon" aria-hidden="true" hidden><use href="#right"/></svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
     </nav>
     <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
       <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -87,7 +87,7 @@
               </span>
               <span id="status" class="pill state" aria-live="polite">已上架</span>
             </div>
-            <p id="detail-meta" class="meta"></p>
+            <div id="detail-meta" class="detail-tags" aria-label="模型標籤"></div>
           </div>
         </div>
         <div class="actions">
@@ -155,7 +155,10 @@
           </section>
           <section class="card">
             <div class="card-title"><div class="start"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#archive"/></svg></span><h2>下載</h2></div></div>
-            <div class="d-flex align-items-center justify-content-between gap-2 size"><span>套件總容量</span><strong id="size"></strong></div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 size">
+              <span id="download-version"></span>
+              <div class="d-flex align-items-center gap-2"><span>套件總容量</span><strong id="size"></strong></div>
+            </div>
             <div class="downloads">
               <button class="btn primary" type="button" data-preview="下載完整模型套件"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>下載完整模型套件</button>
               <button class="btn" type="button" id="download-card"><svg class="icon" aria-hidden="true"><use href="#file"/></svg>下載 Model Card 資料</button>
@@ -183,7 +186,7 @@
         <section class="section" id="recipe-example" hidden>
           <h3 id="recipe-example-name"></h3>
           <p>Recipe JSON 示意</p>
-          <pre id="recipe-json"></pre>
+          <pre class="recipe-json" id="recipe-json"></pre>
         </section>
       </section>
 

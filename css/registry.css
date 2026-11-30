@@ -291,9 +291,10 @@ h1 {
   line-height: 1.3;
 }
 
-.meta {
-  color: var(--muted);
-  font-size: 13px;
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 6px;
 }
 
@@ -519,6 +520,15 @@ dd {
 .downloads {
   display: grid;
   gap: 8px;
+}
+
+.recipe-json {
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .specification-card {

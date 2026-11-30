@@ -62,6 +62,7 @@ function selectedVersion() {
 function updateVersion() {
   const version = selectedVersion();
   setText('context', currentModel.context ?? '—');
+  setText('download-version', '版本 ' + version.number);
   setText('size', currentModel.size ?? '—');
   setText('specification-size', currentModel.size ?? '—');
   setText('use-cases', currentModel.use ?? '');
@@ -88,7 +89,14 @@ function renderDetail(model) {
   currentModel = model;
   setText('detail-name', model.name);
   setText('detail-crumb', model.name);
-  setText('detail-meta', [model.precision, model.quantization, model.type].filter(Boolean).join(' · '));
+  const labels = [model.precision, model.quantization, model.type].filter(Boolean);
+  const tags = labels.map(label => {
+    const tag = document.createElement('span');
+    tag.className = 'pill';
+    tag.textContent = label;
+    return tag;
+  });
+  document.querySelector('#detail-meta').replaceChildren(...tags);
   setText('detail-publisher', model.publisher);
   setText('detail-country', model.country);
   setText('detail-type', model.type);
