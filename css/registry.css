@@ -10,6 +10,7 @@
   --deep-blue: #034a70;
   --pale-blue: #e4f1fd;
   --nav-active: #dbe7f4;
+  --table-row-hover: #f2f7fc;
   --radius: 12px;
 }
 
@@ -507,6 +508,8 @@ dd {
 }
 
 .size {
+  display: grid;
+  gap: 8px;
   padding: 12px 0;
   border-block: 1px solid var(--line);
   margin: 15px 0;
@@ -525,7 +528,11 @@ dd {
 .recipe-json {
   margin: 8px 0 0;
   padding: 14px 16px;
-  overflow-x: auto;
+  max-height: 220px;
+  overflow: auto;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-color: #a9b8c9 var(--bg);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -589,6 +596,12 @@ td {
 
 th {
   background: var(--sidebar);
+}
+
+tbody tr:hover > *,
+tbody tr:focus-within > * {
+  --bs-table-bg: var(--table-row-hover);
+  background-color: var(--table-row-hover);
 }
 
 .table-wrap {
@@ -786,11 +799,6 @@ main {
 
 .model-table tr> :last-child {
   padding-right: 20px;
-}
-
-.model-table tbody tr:hover>*,
-.model-table tbody tr:focus-within>* {
-  --bs-table-bg: #f2f7fc;
 }
 
 .model-name {
