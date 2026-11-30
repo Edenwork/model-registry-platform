@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=model-edit-2">
+<link rel="stylesheet" href="css/registry.css?v=withdraw-version-1">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -92,6 +92,7 @@
           </div>
         </div>
         <div class="actions" id="model-actions">
+          <button class="btn" type="button" id="withdraw-version">下架</button>
           <button class="btn" type="button" id="edit-model"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>編輯模型</button>
           <button class="btn primary" type="button" data-preview="更新版本">更新版本</button>
         </div>
@@ -241,7 +242,32 @@
     </div>
   </form>
 </dialog>
+<dialog id="withdraw-dialog" aria-labelledby="withdraw-title" aria-describedby="withdraw-description">
+  <form method="dialog" id="withdraw-form">
+    <header class="recipe-editor-header">
+      <div>
+        <h2 id="withdraw-title">確認下架模型版本</h2>
+        <p id="withdraw-description">請確認這次操作的模型項目與版本。</p>
+      </div>
+      <button class="btn" type="submit" value="cancel" aria-label="關閉">×</button>
+    </header>
+    <div class="recipe-editor-body">
+      <dl class="withdraw-details">
+        <div><dt>模型名稱</dt><dd id="withdraw-model-name"></dd></div>
+        <div><dt>版本</dt><dd id="withdraw-version-number"></dd></div>
+      </dl>
+      <div class="withdraw-warning">
+        <strong>下架後停止提供這個版本的新下載。</strong>
+        <p>可在版本資訊查看既有資料。</p>
+      </div>
+    </div>
+    <footer class="recipe-editor-footer">
+      <button class="btn" type="submit" value="cancel" autofocus>取消</button>
+      <button class="btn withdraw-confirm" type="submit" value="confirm">確認下架</button>
+    </footer>
+  </form>
+</dialog>
 <script src="js/models.js" defer></script>
-<script src="js/registry.js?v=model-edit-2" defer></script>
+<script src="js/registry.js?v=withdraw-version-1" defer></script>
 </body>
 </html>

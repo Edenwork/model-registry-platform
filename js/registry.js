@@ -12,6 +12,9 @@ const modelEditor = document.querySelector('#model-editor');
 const recipeEditor = document.querySelector('#recipe-editor');
 const recipeDialog = document.querySelector('#recipe-editor-dialog');
 const recipeRows = document.querySelector('#recipe-table');
+const withdrawButton = document.querySelector('#withdraw-version');
+const withdrawDialog = document.querySelector('#withdraw-dialog');
+const downloadButtons = document.querySelectorAll('[data-preview="下載完整模型套件"], #download-card');
 let currentModel;
 let editingRecipe;
 
@@ -79,7 +82,14 @@ function updateVersion() {
   setText('use-cases', currentModel.use ?? '');
   setText('limitations', currentModel.limitations ?? '');
   setText('status', version.status);
-  document.querySelector('#status').classList.toggle('state-draft', version.status === '編輯中');
+  const status = document.querySelector('#status');
+  status.classList.toggle('state', version.status === '已上架');
+  status.classList.toggle('state-draft', version.status === '編輯中');
+  status.classList.toggle('state-withdrawn', version.status === '下架');
+  withdrawButton.disabled = version.status !== '已上架';
+  downloadButtons.forEach(button => {
+    button.disabled = version.status === '下架';
+  });
   recipeRows.innerHTML = version.recipes.map((recipe, index) => `<tr>
     <td>${escapeHtml(recipe.name)}</td><td>${escapeHtml(recipe.product)}</td>
     <td>${escapeHtml(recipe.hardware)}</td><td>${escapeHtml(recipe.engine)}</td>
@@ -91,6 +101,22 @@ function updateVersion() {
     button.closest('tr').querySelector('[data-current-version]').hidden = !current;
     button.setAttribute('aria-current', String(current));
   });
+}
+
+function renderVersionChoices(model, keepVersion) {
+  const published = latestPublished(model);
+  versionPicker.replaceChildren(...model.versions.map(version =>
+    new Option(version.number + (version === published && version.status === '已上架' ? '　最新上架' : ''), version.number)
+  ));
+  versionPicker.value = keepVersion ?? published.number;
+  versionRows.innerHTML = model.versions.map(version => `<tr>
+    <td>${version.number}${version === published && version.status === '已上架' ? ' <span class="pill">最新上架</span>' : ''}
+      <span class="pill" data-current-version hidden>目前查看</span>
+    </td>
+    <td><span class="pill ${version.status === '編輯中' ? 'state-draft' : version.status === '已上架' ? 'state' : 'state-withdrawn'}">${version.status}</span></td>
+    <td>${version.date ?? '—'}</td><td>${version.notes ?? '—'}</td>
+    <td><button class="recipe-link" type="button" data-version="${version.number}" aria-label="查看 ${version.number}">查看</button></td>
+  </tr>`).join('');
 }
 
 function renderDetail(model) {
@@ -115,11 +141,6 @@ function renderDetail(model) {
   setText('detail-precision', model.precision ?? '');
   setText('detail-quantization', model.quantization ?? '');
   setText('detail-intro', model.overview ?? model.description);
-  const published = latestPublished(model);
-  versionPicker.replaceChildren(...model.versions.map(version =>
-    new Option(version.number + (version === published && version.status === '已上架' ? '　最新上架' : ''), version.number)
-  ));
-  versionPicker.value = published.number;
   document.querySelector('#detail-use').hidden = !model.use;
   document.querySelector('#detail-limitations').hidden = !model.limitations;
   document.querySelector('#model-card-source').hidden = !model.sampleFiles;
@@ -131,20 +152,14 @@ function renderDetail(model) {
   document.querySelector('#file-list').hidden = !model.sampleFiles;
   document.querySelector('#files-empty').hidden = !!model.sampleFiles;
   document.querySelector('#download-card').hidden = !model.sampleFiles;
-  versionRows.innerHTML = model.versions.map(version => `<tr>
-    <td>${version.number}${version === published && version.status === '已上架' ? ' <span class="pill">最新上架</span>' : ''}
-      <span class="pill" data-current-version hidden>目前查看</span>
-    </td>
-    <td><span class="pill ${version.status === '編輯中' ? 'state-draft' : version.status === '已上架' ? 'state' : ''}">${version.status}</span></td>
-    <td>${version.date ?? '—'}</td><td>${version.notes ?? '—'}</td>
-    <td><button class="recipe-link" type="button" data-version="${version.number}" aria-label="查看 ${version.number}">查看</button></td>
-  </tr>`).join('');
+  renderVersionChoices(model);
   updateVersion();
   activateTab('overview');
 }
 
 function showRoute(moveFocus = false) {
   if (recipeDialog.open) recipeDialog.close();
+  if (withdrawDialog.open) withdrawDialog.close();
   setModelEditing(false);
   const model = modelCatalog.find(item => location.hash === '#model/' + item.id);
   const isDetail = Boolean(model);
@@ -303,6 +318,27 @@ recipeEditor.addEventListener('submit', event => {
   updateVersion();
   renderRecipeExample(editingRecipe);
   recipeRows.querySelector(`[data-edit-recipe="${index}"]`).focus();
+});
+
+withdrawButton.addEventListener('click', () => {
+  const version = selectedVersion();
+  if (version.status !== '已上架') return;
+  setText('withdraw-model-name', currentModel.name);
+  setText('withdraw-version-number', version.number);
+  withdrawDialog.showModal();
+});
+
+document.querySelector('#withdraw-form').addEventListener('submit', event => {
+  if (event.submitter?.value !== 'confirm') return;
+  event.preventDefault();
+  const version = selectedVersion();
+  if (version.status !== '已上架') return;
+  version.status = '下架';
+  renderVersionChoices(currentModel, version.number);
+  updateVersion();
+  renderList();
+  withdrawDialog.close();
+  versionPicker.focus();
 });
 
 addOptions(typeFilter, modelCatalog.map(model => model.type));
