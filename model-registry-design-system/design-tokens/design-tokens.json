@@ -1,8 +1,8 @@
 {
   "source": {
-    "file": "model-registry-detail.html",
-    "version": "1",
-    "colorScheme": "light"
+    "file": "index.html",
+    "colorScheme": "light",
+    "stylesheet": "css/registry.css"
   },
   "cssVariables": {
     "--bg": "#f5f7f9",
@@ -75,7 +75,18 @@
       "pageTitle": "26px",
       "sectionTitle": "18px",
       "breadcrumb": "14px",
-      "sidebarNavigation": "14px"
+      "sidebarNavigation": "14px",
+      "listPageTitle": "32px",
+      "listFilter": "13px",
+      "listResultCount": "13px",
+      "listTableHeader": "15px",
+      "listTableBody": "14px",
+      "detailTableCell": "15px",
+      "recipeSummaryTableCell": "14px",
+      "recipeSummaryTableRowHeader": "13px",
+      "defaultDialogTitle": "18px",
+      "listPageTitleMobile": "25px",
+      "baseBody": "14px"
     },
     "fontWeight": {
       "badge": 650,
@@ -87,13 +98,14 @@
       "cardTitle": 1.4,
       "brandTitle": 1.35,
       "brandSubtitle": 1.3,
-      "profile": 1.4
+      "profile": 1.4,
+      "baseBody": 1.55
     },
     "letterSpacing": {
       "pageTitle": "-.02em",
       "brandSubtitle": ".04em"
     },
-    "source": "設計規格「字級規格」"
+    "source": "css/registry.css"
   },
   "spacing": {
     "0": "0px",
