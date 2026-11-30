@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=withdraw-version-1">
+<link rel="stylesheet" href="css/registry.css?v=create-model-1">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,7 +21,8 @@
   <symbol id="archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
-  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
 </svg>
 <div class="shell">
@@ -46,7 +47,7 @@
           <h1 id="list-heading" tabindex="-1">模型管理</h1>
           <p class="list-description">管理模型資料、版本、檔案及部署配方。</p>
         </div>
-        <button class="btn primary" type="button" data-preview="內部上傳"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>內部上傳</button>
+        <a class="btn primary" href="#models/new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增模型</a>
       </header>
       <form id="model-filters" class="d-flex flex-wrap align-items-center justify-content-between gap-2" role="search" aria-label="搜尋與篩選模型">
         <div class="model-search">
@@ -71,6 +72,130 @@
         </div>
         <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
       </div>
+    </section>
+    <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
+      <header class="create-header">
+        <a class="back" href="#models"><svg class="icon" aria-hidden="true"><use href="#left"/></svg>返回列表</a>
+        <h1 id="create-heading" tabindex="-1">新增模型</h1>
+        <p id="create-context" hidden></p>
+      </header>
+      <ol class="card create-steps" aria-label="新增模型步驟">
+        <li aria-current="step"><span aria-hidden="true">1</span>基本資料</li>
+        <li><span aria-hidden="true">2</span>上傳模型資料</li>
+        <li><span aria-hidden="true">3</span>解析與確認</li>
+      </ol>
+
+      <form data-create-stage="basic" id="create-basic">
+        <section class="card create-card" aria-labelledby="create-basic-title">
+          <h2 id="create-basic-title" tabindex="-1">模型與初始版本</h2>
+          <div class="create-fields create-fields-two">
+            <div class="edit-field"><label for="create-name">模型名稱</label><input id="create-name" name="modelName" class="form-control" placeholder="輸入模型名稱" required></div>
+            <div class="edit-field"><label for="create-version">初始版本號</label><input id="create-version" name="version" class="form-control" value="v1.0" required></div>
+          </div>
+          <p>確認上傳後，系統會同時建立模型和初始版本。</p>
+        </section>
+        <footer class="create-actions"><a class="btn" href="#models">取消</a><button class="btn primary" type="submit">下一步</button></footer>
+      </form>
+
+      <div data-create-stage="package" hidden>
+        <section class="card create-card" aria-labelledby="create-package-title">
+          <div class="create-card-header">
+            <div><h2 id="create-package-title" tabindex="-1">模型套件</h2><p>一次選取包含權重、設定、說明與配方的模型資料夾。</p></div>
+            <div class="create-inline-actions">
+              <button class="btn" id="create-example" type="button">使用示意套件</button>
+              <button class="btn primary" id="create-pick-folder" type="button">選擇模型資料夾</button>
+              <input id="create-folder" type="file" webkitdirectory multiple hidden>
+            </div>
+          </div>
+          <dl class="create-fields" id="create-package-details" aria-live="polite" hidden>
+            <div><dt>資料夾</dt><dd id="create-folder-name"></dd></div>
+            <div><dt>檔案數量</dt><dd id="create-file-count"></dd></div>
+            <div><dt>套件總容量</dt><dd id="create-total-size"></dd></div>
+          </dl>
+          <p class="create-error" id="create-package-error" role="alert" hidden></p>
+        </section>
+        <footer class="create-actions"><button class="btn" type="button" data-create-back="basic">上一步</button><button class="btn primary" id="create-parse" type="button" disabled>上傳並解析</button></footer>
+      </div>
+
+      <section class="card create-card" data-create-stage="progress" aria-labelledby="create-progress-title" hidden>
+        <h2 id="create-progress-title" tabindex="-1">正在解析模型資料</h2>
+        <p id="create-progress-context"></p>
+        <progress id="create-progress" max="3" value="0" aria-labelledby="create-progress-title"></progress>
+        <ul class="create-progress-list" aria-live="polite">
+          <li>讀取模型資料 <span class="pill" data-parse-status>處理中</span></li>
+          <li>權重與索引核對 <span class="pill" data-parse-status>等待中</span></li>
+          <li>欄位與 Recipe 解析 <span class="pill" data-parse-status>等待中</span></li>
+        </ul>
+      </section>
+
+      <form data-create-stage="review" id="create-review" hidden>
+        <section class="card create-card" aria-labelledby="create-review-title">
+          <h2 id="create-review-title" tabindex="-1">確認解析結果</h2>
+          <p id="create-review-context"></p>
+          <div class="create-review-status" aria-live="polite">
+            <span class="pill pending" id="create-review-status">待補填或確認</span>
+            <span id="create-missing"></span>
+          </div>
+        </section>
+        <div class="columns">
+          <div class="stack">
+            <section class="card create-card" aria-labelledby="create-info-title">
+              <h2 id="create-info-title">模型資訊</h2>
+              <div class="create-fields">
+                <div class="edit-field"><label for="create-publisher">發行商</label><input class="form-control" id="create-publisher" name="publisher" required></div>
+                <div class="edit-field"><label for="create-country">發行國籍</label><select class="form-select" id="create-country" name="country" required><option value="">選擇國家／地區</option></select></div>
+                <div class="edit-field"><label for="create-type">模型類型</label><select class="form-select" id="create-type" name="type" required><option value="">選擇模型類型</option></select></div>
+                <div class="edit-field"><label for="create-precision">精度</label><input class="form-control" id="create-precision" name="precision"></div>
+                <div class="edit-field"><label for="create-quantization">量化標示</label><input class="form-control" id="create-quantization" name="quantization"></div>
+                <div class="edit-field"><label for="create-format">模型格式</label><input class="form-control" id="create-format" name="format"></div>
+              </div>
+              <details class="create-other">
+                <summary>其他顯示欄位</summary>
+                <div class="create-fields create-fields-two">
+                  <div class="edit-field"><label for="create-architecture">模型架構</label><input class="form-control" id="create-architecture" name="architecture"></div>
+                  <div class="edit-field"><label for="create-token-context">模型上下文長度</label><input class="form-control" id="create-token-context" name="context"></div>
+                </div>
+              </details>
+            </section>
+            <section class="card create-card" aria-labelledby="create-card-title">
+              <div><h2 id="create-card-title">Model Card</h2><p id="create-card-source" hidden>已帶入 README.md</p></div>
+              <div class="create-fields create-fields-two">
+                <div class="edit-field"><label for="create-overview">模型簡介</label><textarea class="form-control" id="create-overview" name="overview" rows="2"></textarea></div>
+                <div class="edit-field"><label for="create-card-content">Model Card 內容</label><textarea class="form-control" id="create-card-content" name="cardContent" rows="2"></textarea></div>
+                <div class="edit-field"><label for="create-use">適用情境</label><textarea class="form-control" id="create-use" name="use" rows="2"></textarea></div>
+                <div class="edit-field"><label for="create-limitations">限制與注意事項</label><textarea class="form-control" id="create-limitations" name="limitations" rows="2"></textarea></div>
+              </div>
+            </section>
+          </div>
+          <aside class="stack" aria-label="套件檢查與 Recipe">
+            <section class="card create-card" aria-labelledby="create-check-title">
+              <h2 id="create-check-title">套件檢查</h2>
+              <dl class="create-fields create-fields-two">
+                <div><dt>套件總容量</dt><dd id="create-review-size"></dd></div>
+                <div><dt>檔案數量</dt><dd id="create-review-count"></dd></div>
+              </dl>
+              <p class="create-check-status" id="create-check-result"></p>
+            </section>
+            <section class="card create-card" aria-labelledby="create-recipe-title">
+              <h2 id="create-recipe-title">Recipe</h2>
+              <ul id="create-recipes" class="create-recipes"></ul>
+              <p id="create-recipe-empty" hidden>套件未提供可匯入的 Recipe。</p>
+            </section>
+          </aside>
+        </div>
+        <footer class="create-actions"><button class="btn" type="button" data-create-back="package">上一步</button><button class="btn primary" id="create-confirm" type="submit" disabled>確認上傳</button></footer>
+      </form>
+
+      <section class="card create-card create-success" data-create-stage="success" aria-labelledby="create-success-title" hidden>
+        <span class="tile state" aria-hidden="true"><svg class="icon"><use href="#check"/></svg></span>
+        <div>
+          <h2 id="create-success-title" tabindex="-1">模型與初始版本已建立</h2>
+          <p id="create-success-context"></p>
+          <span class="pill state-draft">編輯中</span>
+          <p>可前往模型詳情查看資料與初始版本。</p>
+          <div class="create-inline-actions"><a class="btn primary" id="create-open-version" href="#models">查看模型版本</a><a class="btn" href="#models">返回模型清單</a></div>
+        </div>
+      </section>
     </section>
     <div class="workspace" id="model-detail" hidden>
       <a class="back" href="#models"><svg class="icon" aria-hidden="true"><use href="#left"/></svg>返回列表</a>
@@ -123,9 +248,9 @@
               <div data-technical-spec hidden><dt>精度</dt><dd id="detail-precision"></dd></div>
               <div data-technical-spec hidden><dt>量化標示</dt><dd id="detail-quantization"></dd></div>
               <div data-technical-spec hidden><dt>模型參數量</dt><dd>30.7B</dd></div>
-              <div data-technical-spec hidden><dt>模型架構</dt><dd>Gemma 4</dd></div>
+              <div data-technical-spec hidden><dt>模型架構</dt><dd id="detail-architecture">Gemma 4</dd></div>
               <div data-technical-spec hidden><dt>模型上下文長度</dt><dd id="context"></dd></div>
-              <div data-technical-spec hidden><dt>模型格式</dt><dd>Safetensors</dd></div>
+              <div data-technical-spec hidden><dt>模型格式</dt><dd id="detail-format">Safetensors</dd></div>
             </dl>
           </article>
 
@@ -188,6 +313,7 @@
         <div id="file-list" class="table-wrap"><table>
           <thead><tr><th scope="col">檔案</th><th scope="col">用途</th></tr></thead>
           <tbody><tr><td>config.json</td><td>模型設定</td></tr><tr><td>model.safetensors.index.json</td><td>權重分片索引</td></tr><tr><td>tokenizer.json</td><td>Tokenizer</td></tr><tr><td><a href="#readme" data-readme>README.md</a></td><td>Model Card 原始資料</td></tr></tbody>
+          <tbody id="created-file-rows" hidden></tbody>
         </table></div>
       </section>
 
@@ -268,6 +394,7 @@
   </form>
 </dialog>
 <script src="js/models.js" defer></script>
-<script src="js/registry.js?v=withdraw-version-1" defer></script>
+<script src="js/create-model.js?v=create-model-1" defer></script>
+<script src="js/registry.js?v=create-model-1" defer></script>
 </body>
 </html>

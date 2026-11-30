@@ -477,7 +477,8 @@ dt {
 
 dd {
   margin: 2px 0 0;
-  font-weight: 700;
+  font-weight: 400;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -1033,4 +1034,204 @@ main {
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.create-workspace {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 24px;
+  align-content: start;
+  min-height: calc(100vh - 64px);
+}
+
+.create-header,
+.create-card,
+.create-success > div {
+  display: grid;
+  gap: 12px;
+}
+
+.create-header {
+  justify-items: start;
+}
+
+.create-header p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.create-steps {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  margin: 0;
+  padding-block: 16px;
+  list-style: none;
+}
+
+.create-steps li {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.create-steps li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.create-steps li span {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--deep-blue);
+  background: var(--pale-blue);
+}
+
+.create-steps li[aria-current] {
+  color: var(--deep-blue);
+  font-weight: 700;
+}
+
+.create-steps li[aria-current] span {
+  color: var(--surface);
+  background: var(--blue);
+}
+
+.create-workspace [data-create-stage] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.create-workspace section[data-create-stage] {
+  align-self: start;
+}
+
+.create-workspace .create-success {
+  flex-direction: row;
+}
+
+.create-card h2[tabindex] {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.create-card-header,
+.create-inline-actions,
+.create-review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-card-header {
+  justify-content: space-between;
+}
+
+.create-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.create-fields-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.create-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.create-progress-list,
+.create-recipes {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.create-progress-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+
+#create-progress {
+  width: 100%;
+  height: 16px;
+  accent-color: var(--blue);
+}
+
+.create-other {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.create-other .create-fields {
+  margin-top: 12px;
+}
+
+.create-other summary,
+.card .create-check-status {
+  color: var(--deep-blue);
+  font-weight: 700;
+}
+
+.create-success > div,
+.create-recipes,
+.card .create-error,
+#create-missing {
+  overflow-wrap: anywhere;
+}
+
+.create-review-status #create-missing,
+.card .create-error {
+  color: #8a312b;
+}
+
+.create-success .pill {
+  justify-self: start;
+}
+
+@media (max-width: 700px) {
+  .create-workspace {
+    gap: 16px;
+  }
+
+  .create-steps {
+    gap: 8px;
+  }
+
+  .create-steps li {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .create-steps li::after {
+    display: none;
+  }
+
+  .create-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -53,15 +53,15 @@ function renderList() {
   document.querySelector('#model-rows').innerHTML = results.map(model => {
     const target = '#model/' + model.id;
     const latest = latestPublished(model);
-    const hardware = latest.hardware.map(item => '<span class="pill">' + item + '</span>').join('');
+    const hardware = latest.hardware.map(item => '<span class="pill">' + escapeHtml(item) + '</span>').join('');
     const modelIcon = model.type === '向量模型' ? 'layers' : 'cube';
     return `<tr>
       <th scope="row"><a class="model-name" href="${target}">
         <span class="tile">${icon(modelIcon)}</span>
-        <span>${escapeHtml(model.name)}<small>${model.description}</small></span>
+        <span>${escapeHtml(model.name)}<small>${escapeHtml(model.description)}</small></span>
       </a></th>
       <td>${escapeHtml(model.publisher)}</td><td>${escapeHtml(model.type)}</td>
-      <td><span class="version-label">${latest.number}</span><span class="version-count">${model.versions.length} 個版本</span></td>
+      <td><span class="version-label">${escapeHtml(latest.number)}</span><span class="version-count">${model.versions.length} 個版本</span></td>
       <td><div class="hardware-tags">${hardware}</div></td><td>${escapeHtml(model.country)}</td>
       <td><a class="btn model-action" href="${target}" aria-label="查看 ${escapeHtml(model.name)}">查看</a></td>
     </tr>`;
@@ -110,12 +110,12 @@ function renderVersionChoices(model, keepVersion) {
   ));
   versionPicker.value = keepVersion ?? published.number;
   versionRows.innerHTML = model.versions.map(version => `<tr>
-    <td>${version.number}${version === published && version.status === '已上架' ? ' <span class="pill">最新上架</span>' : ''}
+    <td>${escapeHtml(version.number)}${version === published && version.status === '已上架' ? ' <span class="pill">最新上架</span>' : ''}
       <span class="pill" data-current-version hidden>目前查看</span>
     </td>
     <td><span class="pill ${version.status === '編輯中' ? 'state-draft' : version.status === '已上架' ? 'state' : 'state-withdrawn'}">${version.status}</span></td>
     <td>${version.date ?? '—'}</td><td>${version.notes ?? '—'}</td>
-    <td><button class="recipe-link" type="button" data-version="${version.number}" aria-label="查看 ${version.number}">查看</button></td>
+    <td><button class="recipe-link" type="button" data-version="${escapeHtml(version.number)}" aria-label="查看 ${escapeHtml(version.number)}">查看</button></td>
   </tr>`).join('');
 }
 
@@ -140,18 +140,39 @@ function renderDetail(model) {
   setText('detail-type', model.type);
   setText('detail-precision', model.precision ?? '');
   setText('detail-quantization', model.quantization ?? '');
+  setText('detail-architecture', model.architecture || (model.sampleFiles ? 'Gemma 4' : ''));
+  setText('detail-format', model.format || (model.sampleFiles ? 'Safetensors' : ''));
   setText('detail-intro', model.overview ?? model.description);
   document.querySelector('#detail-use').hidden = !model.use;
   document.querySelector('#detail-limitations').hidden = !model.limitations;
-  document.querySelector('#model-card-source').hidden = !model.sampleFiles;
-  document.querySelector('#model-card-attachments').hidden = !model.sampleFiles;
+  const hasReadme = model.sampleFiles || model.readme != null;
+  document.querySelector('#model-card-source').hidden = !hasReadme;
+  document.querySelector('#model-card-attachments').hidden = !hasReadme;
   document.querySelectorAll('[data-technical-spec]').forEach(field => {
     field.hidden = !model.sampleFiles;
   });
+  if (model.files) {
+    for (const [id, value] of Object.entries({
+      'detail-precision': model.precision,
+      'detail-quantization': model.quantization,
+      'detail-architecture': model.architecture,
+      'detail-format': model.format,
+      context: model.context
+    })) {
+      document.getElementById(id).closest('[data-technical-spec]').hidden = !value;
+    }
+  }
   document.querySelector('#detail-specs').hidden = !model.sampleFiles && !model.language;
-  document.querySelector('#file-list').hidden = !model.sampleFiles;
-  document.querySelector('#files-empty').hidden = !!model.sampleFiles;
-  document.querySelector('#download-card').hidden = !model.sampleFiles;
+  const fileList = document.querySelector('#file-list');
+  fileList.hidden = !model.sampleFiles && !model.files?.length;
+  fileList.querySelector('tbody').hidden = !model.sampleFiles;
+  const fileRows = document.querySelector('#created-file-rows');
+  fileRows.hidden = !model.files?.length;
+  fileRows.innerHTML = (model.files ?? []).map(file =>
+    '<tr><td>' + escapeHtml(file.path) + '</td><td>' + escapeHtml(file.use) + '</td></tr>'
+  ).join('');
+  document.querySelector('#files-empty').hidden = !fileList.hidden;
+  document.querySelector('#download-card').hidden = !(hasReadme || (model.files && (model.cardContent || model.overview)));
   renderVersionChoices(model);
   updateVersion();
   activateTab('overview');
@@ -163,14 +184,18 @@ function showRoute(moveFocus = false) {
   setModelEditing(false);
   const model = modelCatalog.find(item => location.hash === '#model/' + item.id);
   const isDetail = Boolean(model);
-  listView.hidden = isDetail;
+  const isCreate = location.hash === '#models/new';
+  if (isCreate && createView.hidden) resetModelCreation();
+  createView.hidden = !isCreate;
+  listView.hidden = isDetail || isCreate;
   detailView.hidden = !isDetail;
-  document.querySelector('#detail-crumb').hidden = !isDetail;
-  document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail);
-  document.querySelector('#models-crumb').setAttribute('aria-current', isDetail ? 'false' : 'page');
-  document.title = (model ? model.name : '模型管理') + '｜Model Registry';
+  document.querySelector('#detail-crumb').hidden = !isDetail && !isCreate;
+  document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail && !isCreate);
+  document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
+  if (isCreate) setText('detail-crumb', '新增模型');
+  document.title = (model?.name ?? (isCreate ? '新增模型' : '模型管理')) + '｜Model Registry';
   if (model) renderDetail(model);
-  if (moveFocus) document.getElementById(isDetail ? 'detail-name' : 'list-heading').focus();
+  if (moveFocus) document.getElementById(isDetail ? 'detail-name' : isCreate ? 'create-heading' : 'list-heading').focus();
 }
 
 function activateTab(id, moveFocus = false) {
@@ -341,9 +366,19 @@ document.querySelector('#withdraw-form').addEventListener('submit', event => {
   versionPicker.focus();
 });
 
-addOptions(typeFilter, modelCatalog.map(model => model.type));
-addOptions(hardwareFilter, modelCatalog.flatMap(model => latestPublished(model).hardware));
-addOptions(countryFilter, modelCatalog.map(model => model.country));
+function updateCatalogFilters() {
+  const filterOptions = [
+    [typeFilter, modelCatalog.map(model => model.type)],
+    [hardwareFilter, modelCatalog.flatMap(model => latestPublished(model).hardware)],
+    [countryFilter, modelCatalog.map(model => model.country)]
+  ];
+  for (const [select, values] of filterOptions) {
+    const existing = new Set([...select.options].map(option => option.value));
+    addOptions(select, values.filter(value => !existing.has(value)));
+  }
+}
+
+updateCatalogFilters();
 query.addEventListener('input', renderList);
 [typeFilter, hardwareFilter, countryFilter].forEach(select => select.addEventListener('change', renderList));
 document.querySelector('#model-filters').addEventListener('submit', event => event.preventDefault());
@@ -383,7 +418,7 @@ document.querySelectorAll('[data-preview]').forEach(button => {
 document.querySelectorAll('[data-readme]').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
-    showDialog('README.md', modelCardText().replace(/^#+ /gm, ''));
+    showDialog('README.md', (currentModel.readme ?? modelCardText()).replace(/^#+ /gm, ''));
   });
 });
 document.querySelector('#download-card').addEventListener('click', () => {
