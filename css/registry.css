@@ -771,7 +771,7 @@ main {
 }
 
 .list-workspace h1 {
-  font-size: 32px;
+  font-size: 28px;
 }
 
 .list-description {
@@ -907,8 +907,7 @@ main {
 
 .model-action {
   min-height: 32px;
-  width: 32px;
-  padding: 4px;
+  padding: 8px;
   color: var(--muted);
 }
 
