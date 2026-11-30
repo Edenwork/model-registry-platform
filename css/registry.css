@@ -463,7 +463,7 @@ h1 {
 
 .specs {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 14px 0 0;
 }
@@ -477,31 +477,6 @@ dd {
   margin: 2px 0 0;
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-details {
-  margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-summary {
-  padding: 11px 14px;
-  font-weight: 700;
-  color: #344355;
-}
-
-summary:hover {
-  color: var(--blue);
-}
-
-.extra {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
-  border-top: 1px solid var(--line);
-  padding: 15px;
 }
 
 .document {
@@ -546,73 +521,29 @@ summary:hover {
   gap: 8px;
 }
 
-.recipe-card {
+.specification-card {
   border-color: #c7dcee;
   border-top: 3px solid var(--blue);
 }
 
-.recipe-card .start {
+.specification-card .start {
   gap: 9px;
 }
 
-.recipe-card .tile {
+.specification-card .tile {
   width: 32px;
   height: 32px;
   border-radius: 8px;
 }
 
-.recipe-card h2 {
+.specification-card h2 {
   font-size: 16px;
 }
 
-.recipe-card .recipe-map {
-  margin-top: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.recipe-map table {
-  margin-top: 0;
-}
-
-.recipe-map th,
-.recipe-map td {
-  padding: 9px 8px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.recipe-map th {
-  background: var(--pale-blue);
-  color: var(--deep-blue);
-}
-
-.recipe-map th+td {
-  font-weight: 700;
-}
-
-.recipe-map tbody th {
-  background: var(--surface);
-  font-size: 13px;
-}
-
-.recipe-map tbody tr:last-child>* {
-  border-bottom: 0;
-}
-
-.hardware-note {
-  margin-top: 12px;
-  font-size: 12px;
-}
-
-.hardware-note .pill {
-  display: inline-block;
-  white-space: normal;
-}
-
-.recipe-card .recipe-link {
-  margin-top: 12px;
+.specification-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
 }
 
 .recipe-link {
@@ -720,7 +651,6 @@ dialog form {
   }
 
   .stack {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
@@ -739,12 +669,7 @@ dialog form {
     padding-inline: 16px;
   }
 
-  .stack {
-    grid-template-columns: 1fr;
-  }
-
-  .specs,
-  .extra {
+  .specs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -771,7 +696,7 @@ main {
 }
 
 .list-workspace h1 {
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .list-description {
@@ -907,7 +832,8 @@ main {
 
 .model-action {
   min-height: 32px;
-  padding: 8px;
+  width: 32px;
+  padding: 4px;
   color: var(--muted);
 }
 

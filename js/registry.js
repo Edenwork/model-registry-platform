@@ -63,15 +63,11 @@ function updateVersion() {
   const version = selectedVersion();
   setText('context', currentModel.context ?? '—');
   setText('size', currentModel.size ?? '—');
+  setText('specification-size', currentModel.size ?? '—');
   setText('use-cases', currentModel.use ?? '');
   setText('limitations', currentModel.limitations ?? '');
   setText('status', version.status);
   document.querySelector('#status').classList.toggle('state-draft', version.status === '編輯中');
-  setText('recipe-count', version.recipes.length + ' 份配方');
-  setText('hardware-note', '目標硬體 ' + version.hardware.join('、'));
-  document.querySelector('#recipe-summary').innerHTML = version.recipes.map(recipe =>
-    '<tr><th scope="row">' + recipe.hardwareLabel + '</th><td>' + recipe.product + '</td><td>' + recipe.engine + '</td></tr>'
-  ).join('') || '<tr><td colspan="3">尚無配方資料</td></tr>';
   document.querySelector('#recipe-table').innerHTML = version.recipes.map(recipe =>
     '<tr><td>' + recipe.name + '</td><td>' + recipe.product + '</td><td>' + recipe.hardware + '</td><td>' + recipe.engine + '</td></tr>'
   ).join('') || '<tr><td colspan="4">尚無配方資料</td></tr>';
@@ -96,18 +92,25 @@ function renderDetail(model) {
   setText('detail-publisher', model.publisher);
   setText('detail-country', model.country);
   setText('detail-type', model.type);
+  setText('detail-precision', model.precision ?? '');
+  setText('detail-quantization', model.quantization ?? '');
   setText('detail-intro', model.overview ?? model.description);
   const published = latestPublished(model);
   versionPicker.replaceChildren(...model.versions.map(version =>
     new Option(version.number + (version === published && version.status === '已上架' ? '　最新上架' : ''), version.number)
   ));
   versionPicker.value = published.number;
-  document.querySelector('#detail-usage').hidden = !model.sampleFiles;
+  document.querySelector('#detail-use').hidden = !model.use;
+  document.querySelector('#detail-limitations').hidden = !model.limitations;
+  document.querySelector('#model-card-source').hidden = !model.sampleFiles;
+  document.querySelector('#model-card-attachments').hidden = !model.sampleFiles;
+  document.querySelectorAll('[data-technical-spec]').forEach(field => {
+    field.hidden = !model.sampleFiles;
+  });
   document.querySelector('#detail-specs').hidden = !model.sampleFiles;
   document.querySelector('#file-list').hidden = !model.sampleFiles;
   document.querySelector('#files-empty').hidden = !!model.sampleFiles;
   document.querySelector('#download-card').hidden = !model.sampleFiles;
-  document.querySelector('#detail-specs details').open = false;
   versionRows.innerHTML = model.versions.map(version => `<tr>
     <td>${version.number}${version === published && version.status === '已上架' ? ' <span class="pill">最新上架</span>' : ''}
       <span class="pill" data-current-version hidden>目前查看</span>
@@ -178,9 +181,6 @@ tabs.forEach((tab, index) => {
     event.preventDefault();
     activateTab(tabs[targetIndex].getAttribute('aria-controls'), true);
   });
-});
-document.querySelectorAll('[data-tab]').forEach(button => {
-  button.addEventListener('click', () => activateTab(button.dataset.tab, true));
 });
 versionRows.addEventListener('click', event => {
   const button = event.target.closest('[data-version]');
