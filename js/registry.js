@@ -8,10 +8,21 @@ const countryFilter = document.querySelector('#filter-country');
 const listView = document.querySelector('#model-list');
 const detailView = document.querySelector('#model-detail');
 const versionRows = document.querySelector('#version-rows');
+const modelEditor = document.querySelector('#model-editor');
+const recipeEditor = document.querySelector('#recipe-editor');
+const recipeDialog = document.querySelector('#recipe-editor-dialog');
+const recipeRows = document.querySelector('#recipe-table');
 let currentModel;
+let editingRecipe;
 
 function setText(id, value) {
   document.getElementById(id).textContent = value;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]
+  );
 }
 
 function icon(name) {
@@ -35,7 +46,7 @@ function renderList() {
       && (!hardwareFilter.value || latest.hardware.includes(hardwareFilter.value))
       && (!countryFilter.value || model.country === countryFilter.value);
   });
-  // Values interpolated below are bundled mock catalog data. The search term is only used for matching.
+  // Editable catalog fields are escaped before rendering the table.
   document.querySelector('#model-rows').innerHTML = results.map(model => {
     const target = '#model/' + model.id;
     const latest = latestPublished(model);
@@ -44,12 +55,12 @@ function renderList() {
     return `<tr>
       <th scope="row"><a class="model-name" href="${target}">
         <span class="tile">${icon(modelIcon)}</span>
-        <span>${model.name}<small>${model.description}</small></span>
+        <span>${escapeHtml(model.name)}<small>${model.description}</small></span>
       </a></th>
-      <td>${model.publisher}</td><td>${model.type}</td>
+      <td>${escapeHtml(model.publisher)}</td><td>${escapeHtml(model.type)}</td>
       <td><span class="version-label">${latest.number}</span><span class="version-count">${model.versions.length} 個版本</span></td>
-      <td><div class="hardware-tags">${hardware}</div></td><td>${model.country}</td>
-      <td><a class="btn model-action" href="${target}" aria-label="查看 ${model.name}">查看</a></td>
+      <td><div class="hardware-tags">${hardware}</div></td><td>${escapeHtml(model.country)}</td>
+      <td><a class="btn model-action" href="${target}" aria-label="查看 ${escapeHtml(model.name)}">查看</a></td>
     </tr>`;
   }).join('') || '<tr><td class="list-empty" colspan="7">查無符合條件的模型</td></tr>';
   setText('model-count', '共 ' + results.length + ' 筆模型');
@@ -62,22 +73,19 @@ function selectedVersion() {
 function updateVersion() {
   const version = selectedVersion();
   setText('context', currentModel.context ?? '—');
-  setText('download-version', '版本 ' + version.number);
+  setText('download-version', version.number);
   setText('size', currentModel.size ?? '—');
   setText('specification-size', currentModel.size ?? '—');
   setText('use-cases', currentModel.use ?? '');
   setText('limitations', currentModel.limitations ?? '');
   setText('status', version.status);
   document.querySelector('#status').classList.toggle('state-draft', version.status === '編輯中');
-  document.querySelector('#recipe-table').innerHTML = version.recipes.map(recipe =>
-    '<tr><td>' + recipe.name + '</td><td>' + recipe.product + '</td><td>' + recipe.hardware + '</td><td>' + recipe.engine + '</td></tr>'
-  ).join('') || '<tr><td colspan="4">尚無配方資料</td></tr>';
-  const example = version.recipes.find(recipe => recipe.json);
-  document.querySelector('#recipe-example').hidden = !example;
-  if (example) {
-    setText('recipe-example-name', example.name);
-    setText('recipe-json', JSON.stringify(example.json, null, 2));
-  }
+  recipeRows.innerHTML = version.recipes.map((recipe, index) => `<tr>
+    <td>${escapeHtml(recipe.name)}</td><td>${escapeHtml(recipe.product)}</td>
+    <td>${escapeHtml(recipe.hardware)}</td><td>${escapeHtml(recipe.engine)}</td>
+    <td><button class="btn" type="button" data-edit-recipe="${index}" aria-label="編輯 Recipe ${escapeHtml(recipe.name)}">編輯</button></td>
+  </tr>`).join('') || '<tr><td colspan="5">尚無配方資料</td></tr>';
+  renderRecipeExample(version.recipes.find(recipe => recipe.json));
   versionRows.querySelectorAll('[data-version]').forEach(button => {
     const current = button.dataset.version === versionPicker.value;
     button.closest('tr').querySelector('[data-current-version]').hidden = !current;
@@ -87,6 +95,10 @@ function updateVersion() {
 
 function renderDetail(model) {
   currentModel = model;
+  setModelEditing(false);
+  setText('detail-language', model.language ?? (model.sampleFiles ? '多語言（詳見 Model Card）' : ''));
+  setText('detail-card-content', model.cardContent ?? '');
+  document.querySelector('#detail-card-content-block').hidden = !model.cardContent;
   setText('detail-name', model.name);
   setText('detail-crumb', model.name);
   const labels = [model.precision, model.quantization, model.type].filter(Boolean);
@@ -115,7 +127,7 @@ function renderDetail(model) {
   document.querySelectorAll('[data-technical-spec]').forEach(field => {
     field.hidden = !model.sampleFiles;
   });
-  document.querySelector('#detail-specs').hidden = !model.sampleFiles;
+  document.querySelector('#detail-specs').hidden = !model.sampleFiles && !model.language;
   document.querySelector('#file-list').hidden = !model.sampleFiles;
   document.querySelector('#files-empty').hidden = !!model.sampleFiles;
   document.querySelector('#download-card').hidden = !model.sampleFiles;
@@ -132,6 +144,8 @@ function renderDetail(model) {
 }
 
 function showRoute(moveFocus = false) {
+  if (recipeDialog.open) recipeDialog.close();
+  setModelEditing(false);
   const model = modelCatalog.find(item => location.hash === '#model/' + item.id);
   const isDetail = Boolean(model);
   listView.hidden = isDetail;
@@ -145,6 +159,7 @@ function showRoute(moveFocus = false) {
 }
 
 function activateTab(id, moveFocus = false) {
+  if (id !== 'overview' && !modelEditor.hidden) setModelEditing(false);
   for (const tab of tabs) {
     const selected = tab.getAttribute('aria-controls') === id;
     tab.setAttribute('aria-selected', String(selected));
@@ -162,10 +177,133 @@ function showDialog(title, text) {
 
 function modelCardText() {
   return '# ' + currentModel.name + ' 模型說明\n\n'
+    + (currentModel.cardContent ? currentModel.cardContent + '\n\n' : '')
     + '## 模型簡介\n' + currentModel.overview + '\n\n'
     + '## 適用情境\n' + currentModel.use + '\n\n'
     + '## 限制與注意事項\n' + currentModel.limitations + '\n';
 }
+
+function setModelEditing(editing) {
+  modelEditor.hidden = !editing;
+  document.querySelector('#model-actions').hidden = editing;
+  document.querySelector('#overview').classList.toggle('editing', editing);
+  document.querySelectorAll('[data-edit-field]').forEach(field => { field.hidden = !editing; });
+  document.querySelectorAll('[data-edit-read]').forEach(field => { field.classList.toggle('edit-hidden', editing); });
+  document.querySelector('#detail-specs').hidden = !editing && !currentModel?.sampleFiles && !currentModel?.language;
+}
+
+function renderRecipeExample(recipe) {
+  document.querySelector('#recipe-example').hidden = !recipe;
+  if (!recipe) return;
+  setText('recipe-example-name', recipe.name);
+  setText('recipe-json', JSON.stringify(recipe.json, null, 2));
+}
+
+const modelEditButton = document.querySelector('#edit-model');
+modelEditButton.addEventListener('click', () => {
+  activateTab('overview');
+  for (const key of ['country', 'type']) {
+    const select = modelEditor.elements.namedItem(key);
+    select.replaceChildren();
+    addOptions(select, modelCatalog.map(model => model[key]));
+  }
+  for (const key of ['name', 'publisher', 'country', 'type', 'language', 'overview', 'cardContent', 'use', 'limitations']) {
+    modelEditor.elements.namedItem(key).value = currentModel[key] ?? ({
+      language: currentModel.sampleFiles ? '多語言' : '',
+      overview: currentModel.description,
+      cardContent: currentModel.sampleFiles ? currentModel.name + ' 模型說明' : ''
+    })[key] ?? '';
+  }
+  setModelEditing(true);
+  modelEditor.elements.namedItem('name').focus();
+});
+
+document.querySelector('#cancel-model-edit').addEventListener('click', () => {
+  setModelEditing(false);
+  modelEditButton.focus();
+});
+
+modelEditor.addEventListener('submit', event => {
+  event.preventDefault();
+  const changes = Object.fromEntries([...new FormData(modelEditor)].map(([key, value]) => [key, value.trim()]));
+  if (!changes.name || !changes.publisher) {
+    modelEditor.elements.namedItem(changes.name ? 'publisher' : 'name').focus();
+    return;
+  }
+  const version = versionPicker.value;
+  Object.assign(currentModel, changes);
+  renderDetail(currentModel);
+  document.title = currentModel.name + '｜Model Registry';
+  versionPicker.value = version;
+  updateVersion();
+  renderList();
+  modelEditButton.focus();
+});
+
+recipeRows.addEventListener('click', event => {
+  const button = event.target.closest('[data-edit-recipe]');
+  if (!button) return;
+  const version = selectedVersion();
+  editingRecipe = version.recipes[Number(button.dataset.editRecipe)];
+  setText('recipe-editor-context', currentModel.name + ' ／ ' + version.number);
+  const fields = recipeEditor.elements;
+  for (const [key, values] of Object.entries({
+    product: ['AFS Box', 'AFS AI Hub'],
+    hardware: version.hardware,
+    engine: ['vLLM']
+  })) {
+    const select = fields.namedItem(key);
+    select.replaceChildren();
+    addOptions(select, [...values, editingRecipe[key]]);
+    select.value = editingRecipe[key];
+  }
+  fields.namedItem('name').value = editingRecipe.name;
+  recipeJsonInput.value = JSON.stringify(editingRecipe.json, null, 2);
+  recipeJsonInput.setCustomValidity('');
+  recipeDialog.showModal();
+});
+
+const recipeJsonInput = document.querySelector('#recipe-editor-json');
+recipeJsonInput.addEventListener('input', () => recipeJsonInput.setCustomValidity(''));
+document.querySelectorAll('[data-close-recipe]').forEach(button => {
+  button.addEventListener('click', () => recipeDialog.close());
+});
+
+recipeEditor.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(recipeEditor);
+  const name = fields.get('name').trim();
+  if (!name) {
+    recipeEditor.elements.namedItem('name').focus();
+    return;
+  }
+  let json;
+  try {
+    json = JSON.parse(fields.get('json'));
+    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new TypeError();
+  } catch {
+    recipeJsonInput.setCustomValidity('請輸入有效的 JSON 物件。');
+    recipeJsonInput.reportValidity();
+    return;
+  }
+  const product = fields.get('product');
+  const hardware = fields.get('hardware');
+  const engine = fields.get('engine');
+  if (product !== editingRecipe.product) json.target_products = [product, ...(Array.isArray(json.target_products) ? json.target_products.slice(1) : [])];
+  if (hardware !== editingRecipe.hardware) json.hardware = { ...json.hardware, profile: hardware };
+  if (engine !== editingRecipe.engine) json.engine = { ...json.engine, name: engine };
+  const index = selectedVersion().recipes.indexOf(editingRecipe);
+  Object.assign(editingRecipe, {
+    name, json,
+    product: Array.isArray(json.target_products) && typeof json.target_products[0] === 'string' ? json.target_products[0] : product,
+    hardware: typeof json.hardware?.profile === 'string' ? json.hardware.profile : hardware,
+    engine: typeof json.engine?.name === 'string' ? json.engine.name : engine
+  });
+  recipeDialog.close();
+  updateVersion();
+  renderRecipeExample(editingRecipe);
+  recipeRows.querySelector(`[data-edit-recipe="${index}"]`).focus();
+});
 
 addOptions(typeFilter, modelCatalog.map(model => model.type));
 addOptions(hardwareFilter, modelCatalog.flatMap(model => latestPublished(model).hardware));
@@ -202,16 +340,7 @@ document.querySelectorAll('[data-preview]').forEach(button => {
     const title = button.dataset.preview;
     const copy = title === '下載完整模型套件'
       ? '此原型使用示意版本資料，未附模型權重或完整套件。'
-      : title === '編輯模型' && currentModel?.sampleFiles
-        ? '模型名稱：' + currentModel.name + '\n'
-          + '發行商：' + currentModel.publisher + '\n'
-          + '發行國籍：' + currentModel.country + '\n'
-          + '模型類型：' + currentModel.type + '\n'
-          + '支援語言：多語言\n下列欄位依套件解析結果顯示。\n'
-          + '精度：FP4　量化標示：NVFP4　模型參數量：30.7B\n'
-          + '模型架構：Gemma 4　模型上下文長度：256K tokens　模型格式：Safetensors\n\n'
-          + modelCardText().replace(/^#+ /gm, '')
-        : '此操作為示意入口。';
+      : '此操作為示意入口。';
     showDialog(title, copy);
   });
 });

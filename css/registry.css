@@ -876,3 +876,94 @@ main {
     font-size: 25px;
   }
 }
+.edit-hidden {
+  display: none !important;
+}
+
+.edit-field {
+  min-width: 0;
+}
+
+.edit-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.edit-field :is(.form-control, .form-select) {
+  border-color: var(--line);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.edit-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.name-row .edit-field {
+  width: min(100%, 490px);
+}
+
+.recipe-editor-grid,
+.editing .usage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#recipe-editor-dialog {
+  width: min(776px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border-radius: 16px;
+}
+
+#recipe-editor {
+  text-align: left;
+}
+
+.recipe-editor-header,
+.recipe-editor-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 24px;
+}
+
+.recipe-editor-header h2 {
+  font-size: 22px;
+}
+
+.recipe-editor-header p {
+  margin: 6px 0 0;
+}
+
+.recipe-editor-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 24px 24px;
+  border-block: 1px solid var(--line);
+}
+
+.recipe-editor-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.recipe-editor-footer {
+  justify-content: flex-end;
+  background: var(--bg);
+}
+
+#recipe-editor-json {
+  font-family: ui-monospace, monospace;
+}
+
+@media (max-width: 700px) {
+  .editing .usage,
+  .recipe-editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
