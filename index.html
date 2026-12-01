@@ -1,537 +1,902 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模型管理｜Model Registry</title>
-<link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=readme-preview-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>模型管理｜Model Registry</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/registry.css?v=readme-preview-1">
 </head>
+
 <body>
-<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
-  <symbol id="layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
-  <symbol id="settings" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
-  <symbol id="user" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
-  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-  <symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-  <symbol id="edit" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
-  <symbol id="archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
-  <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
-  <symbol id="file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
-  <symbol id="building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2m12-13h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4m-4 4h4m-4 4h4m-4 4h4"/></symbol>
-  <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
-</svg>
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand"><img src="assets/registry-mark.svg" width="36" height="36" alt=""><div><strong>Model Registry</strong><small>TAIWAN AI CLOUD</small></div></div>
-    <nav class="nav" aria-label="主選單">
-      <h2>模型工作區</h2>
-      <a id="models-nav" href="#models" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>模型管理</a>
-      <h2>系統管理</h2>
-      <button type="button" data-preview="用戶管理"><svg class="icon" aria-hidden="true"><use href="#user"/></svg>用戶管理</button>
-      <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>帳號管理</a>
-      <a id="industries-nav" href="#industries"><svg class="icon" aria-hidden="true"><use href="#building"/></svg>產業管理</a>
-    </nav>
-    <div class="profile"><span class="tile avatar" aria-hidden="true">MR</span><div><strong>平台管理帳號</strong><br>系統管理員</div></div>
-  </aside>
-  <main>
-    <nav class="crumb" aria-label="頁面路徑">
-      <span>Model Registry</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon" aria-hidden="true" hidden><use href="#right"/></svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
-      <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
-      <span id="system-crumb" hidden>系統管理 <svg class="icon" aria-hidden="true"><use href="#right"/></svg></span>
-      <strong id="industries-crumb" aria-current="page" hidden>產業管理</strong>
-      <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
-      <a id="mobile-industries-link" class="mobile-workspace-link" href="#industries" hidden>產業管理</a>
-    </nav>
-    <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
-      <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-          <h1 id="list-heading" tabindex="-1">模型管理</h1>
-          <p class="list-description">管理模型資料、版本、檔案及部署配方。</p>
-        </div>
-        <a class="btn primary" href="#models/new"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增模型</a>
-      </header>
-      <form id="model-filters" class="d-flex flex-wrap align-items-center justify-content-between gap-2" role="search" aria-label="搜尋與篩選模型">
-        <div class="model-search">
-          <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-          <input class="form-control" type="search" id="model-query" aria-label="搜尋模型名稱或發行商" placeholder="搜尋模型名稱或發行商">
-        </div>
-        <div class="model-selects d-flex flex-wrap gap-2">
-          <select class="form-select" id="filter-type" aria-label="模型類型"><option value="">全部模型類型</option></select>
-          <select class="form-select" id="filter-hardware" aria-label="目標硬體"><option value="">全部目標硬體</option></select>
-          <select class="form-select" id="filter-country" aria-label="發行國籍"><option value="">全部發行國籍</option></select>
-        </div>
-      </form>
-      <div class="list-card">
-        <div class="table-responsive">
-          <table class="table align-middle model-table" aria-label="模型清單">
-            <thead><tr>
-              <th scope="col">模型名稱</th><th scope="col">發行商</th><th scope="col">模型類型</th>
-              <th scope="col">最新版本</th><th scope="col">目標硬體</th><th scope="col">發行國籍</th><th scope="col">操作</th>
-            </tr></thead>
-            <tbody id="model-rows"></tbody>
-          </table>
-        </div>
-        <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
-      </div>
-    </section>
-    <section id="account-list" class="workspace list-workspace" aria-labelledby="accounts-heading" hidden>
-      <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-          <h1 id="accounts-heading" tabindex="-1">帳號管理</h1>
-          <p class="list-description">管理可登入 Model Registry 的內部人員。</p>
-        </div>
-        <button class="btn primary" id="add-account" type="button"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增帳號</button>
-      </header>
-      <form id="account-filters" class="list-card d-flex flex-wrap align-items-center justify-content-between gap-2" role="search" aria-label="搜尋與篩選帳號">
-        <div class="model-search">
-          <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-          <input class="form-control" type="search" id="account-query" aria-label="搜尋姓名或登入帳號" placeholder="搜尋姓名或登入帳號">
-        </div>
-        <select class="form-select" id="account-status-filter" aria-label="啟用狀態">
-          <option value="">全部啟用狀態</option>
-          <option value="enabled">啟用</option>
-          <option value="disabled">停用</option>
-        </select>
-      </form>
-      <div class="list-card">
-        <div class="table-responsive" role="region" aria-label="帳號清單" tabindex="0">
-          <table class="table align-middle model-table account-table" aria-label="帳號清單">
-            <thead><tr>
-              <th scope="col">姓名</th><th scope="col">登入帳號</th><th scope="col">身分</th>
-              <th scope="col">狀態</th><th scope="col">最近登入</th><th scope="col">操作</th>
-            </tr></thead>
-            <tbody id="account-rows"></tbody>
-          </table>
-        </div>
-        <footer id="account-count" class="list-count" role="status"></footer>
-      </div>
-    </section>
-    <section id="industry-list" class="workspace list-workspace" aria-labelledby="industries-heading" hidden>
-      <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-          <h1 id="industries-heading" tabindex="-1">產業管理</h1>
-          <p class="list-description">設定各產業的模型取用規則。</p>
-        </div>
-        <button class="btn primary" id="add-industry" type="button"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增產業</button>
-      </header>
-      <div class="list-card industry-list-card">
-        <div class="table-responsive">
-          <table class="table align-middle model-table industry-table" aria-label="產業清單">
-            <thead><tr><th scope="col">產業別</th><th scope="col">模型取用規則</th><th scope="col">操作</th></tr></thead>
-            <tbody id="industry-rows"></tbody>
-          </table>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="cube" viewBox="0 0 24 24">
+      <path
+        d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+      <path d="m3.3 7 8.7 5 8.7-5" />
+      <path d="M12 22V12" />
+    </symbol>
+    <symbol id="layers" viewBox="0 0 24 24">
+      <path
+        d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </symbol>
+    <symbol id="settings" viewBox="0 0 24 24">
+      <path d="M10 5H3" />
+      <path d="M12 19H3" />
+      <path d="M14 3v4" />
+      <path d="M16 17v4" />
+      <path d="M21 12h-9" />
+      <path d="M21 19h-5" />
+      <path d="M21 5h-7" />
+      <path d="M8 10v4" />
+      <path d="M8 12H3" />
+    </symbol>
+    <symbol id="user" viewBox="0 0 24 24">
+      <path d="M18 21a8 8 0 0 0-16 0" />
+      <circle cx="10" cy="8" r="5" />
+      <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path
+        d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </symbol>
+    <symbol id="left" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6" />
+    </symbol>
+    <symbol id="right" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6" />
+    </symbol>
+    <symbol id="down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+    <symbol id="edit" viewBox="0 0 24 24">
+      <path d="M13 21h8" />
+      <path d="m15 5 4 4" />
+      <path
+        d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    </symbol>
+    <symbol id="archive" viewBox="0 0 24 24">
+      <rect width="20" height="5" x="2" y="3" rx="1" />
+      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+      <path d="M10 12h4" />
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 15V3" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+    </symbol>
+    <symbol id="file" viewBox="0 0 24 24">
+      <path
+        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24">
+      <path d="m20 6-11 11-5-5" />
+    </symbol>
+    <symbol id="building" viewBox="0 0 24 24">
+      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+      <path
+        d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2m12-13h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4m-4 4h4m-4 4h4m-4 4h4" />
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24">
+      <path d="m21 21-4.34-4.34" />
+      <circle cx="11" cy="11" r="8" />
+    </symbol>
+  </svg>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><img src="assets/registry-mark.svg" width="36" height="36" alt="">
+        <div><strong>Model Registry</strong>
+          <!-- <small>TAIWAN AI CLOUD</small> -->
         </div>
       </div>
-    </section>
-    <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
-      <header class="create-header">
-        <a class="back" href="#models"><svg class="icon" aria-hidden="true"><use href="#left"/></svg>返回列表</a>
-        <h1 id="create-heading" tabindex="-1">新增模型</h1>
-        <p id="create-context" hidden></p>
-      </header>
-      <ol class="card create-steps" aria-label="新增模型步驟">
-        <li aria-current="step"><span aria-hidden="true">1</span>基本資料</li>
-        <li><span aria-hidden="true">2</span>上傳模型資料</li>
-        <li><span aria-hidden="true">3</span>解析與確認</li>
-      </ol>
-
-      <form data-create-stage="basic" id="create-basic">
-        <section class="card create-card" aria-labelledby="create-basic-title">
-          <h2 id="create-basic-title" tabindex="-1">模型與初始版本</h2>
-          <div class="create-fields create-fields-two">
-            <div class="edit-field"><label for="create-name">模型名稱</label><input id="create-name" name="modelName" class="form-control" placeholder="輸入模型名稱" required></div>
-            <div class="edit-field"><label for="create-version">初始版本號</label><input id="create-version" name="version" class="form-control" value="v1.0" required></div>
+      <nav class="nav" aria-label="主選單">
+        <h2>模型工作區</h2>
+        <a id="models-nav" href="#models" aria-current="page"><svg class="icon" aria-hidden="true">
+            <use href="#layers" />
+          </svg>模型管理</a>
+        <h2>系統管理</h2>
+        <button type="button" data-preview="用戶管理"><svg class="icon" aria-hidden="true">
+            <use href="#user" />
+          </svg>用戶管理</button>
+        <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true">
+            <use href="#shield" />
+          </svg>帳號管理</a>
+        <a id="industries-nav" href="#industries"><svg class="icon" aria-hidden="true">
+            <use href="#building" />
+          </svg>產業管理</a>
+      </nav>
+      <div class="profile"><span class="tile avatar" aria-hidden="true">MR</span>
+        <div><strong>平台管理帳號</strong><br>系統管理員</div>
+      </div>
+    </aside>
+    <main>
+      <nav class="crumb" aria-label="頁面路徑">
+        <span>Model Registry</span><svg class="icon" aria-hidden="true">
+          <use href="#right" />
+        </svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon"
+          aria-hidden="true" hidden>
+          <use href="#right" />
+        </svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
+        <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
+        <span id="system-crumb" hidden>系統管理 <svg class="icon" aria-hidden="true">
+            <use href="#right" />
+          </svg></span>
+        <strong id="industries-crumb" aria-current="page" hidden>產業管理</strong>
+        <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
+        <a id="mobile-industries-link" class="mobile-workspace-link" href="#industries" hidden>產業管理</a>
+      </nav>
+      <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h1 id="list-heading" tabindex="-1">模型管理</h1>
+            <p class="list-description">管理模型資料、版本、檔案及部署配方。</p>
           </div>
-          <p>確認上傳後，系統會同時建立模型和初始版本。</p>
-        </section>
-        <footer class="create-actions"><a class="btn" href="#models">取消</a><button class="btn primary" type="submit">下一步</button></footer>
-      </form>
+          <a class="btn primary" href="#models/new"><svg class="icon" aria-hidden="true">
+              <use href="#plus" />
+            </svg>新增模型</a>
+        </header>
+        <form id="model-filters" class="d-flex flex-wrap align-items-center justify-content-between gap-2" role="search"
+          aria-label="搜尋與篩選模型">
+          <div class="model-search">
+            <svg class="icon" aria-hidden="true">
+              <use href="#search" />
+            </svg>
+            <input class="form-control" type="search" id="model-query" aria-label="搜尋模型名稱或發行商" placeholder="搜尋模型名稱或發行商">
+          </div>
+          <div class="model-selects d-flex flex-wrap gap-2">
+            <select class="form-select" id="filter-type" aria-label="模型類型">
+              <option value="">全部模型類型</option>
+            </select>
+            <select class="form-select" id="filter-hardware" aria-label="目標硬體">
+              <option value="">全部目標硬體</option>
+            </select>
+            <select class="form-select" id="filter-country" aria-label="發行國籍">
+              <option value="">全部發行國籍</option>
+            </select>
+          </div>
+        </form>
+        <div class="list-card">
+          <div class="table-responsive">
+            <table class="table align-middle model-table" aria-label="模型清單">
+              <thead>
+                <tr>
+                  <th scope="col">模型名稱</th>
+                  <th scope="col">發行商</th>
+                  <th scope="col">模型類型</th>
+                  <th scope="col">最新版本</th>
+                  <th scope="col">目標硬體</th>
+                  <th scope="col">發行國籍</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="model-rows"></tbody>
+            </table>
+          </div>
+          <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
+        </div>
+      </section>
+      <section id="account-list" class="workspace list-workspace" aria-labelledby="accounts-heading" hidden>
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h1 id="accounts-heading" tabindex="-1">帳號管理</h1>
+            <p class="list-description">管理可登入 Model Registry 的內部人員。</p>
+          </div>
+          <button class="btn primary" id="add-account" type="button"><svg class="icon" aria-hidden="true">
+              <use href="#plus" />
+            </svg>新增帳號</button>
+        </header>
+        <form id="account-filters" class="list-card d-flex flex-wrap align-items-center justify-content-between gap-2"
+          role="search" aria-label="搜尋與篩選帳號">
+          <div class="model-search">
+            <svg class="icon" aria-hidden="true">
+              <use href="#search" />
+            </svg>
+            <input class="form-control" type="search" id="account-query" aria-label="搜尋姓名或登入帳號" placeholder="搜尋姓名或登入帳號">
+          </div>
+          <select class="form-select" id="account-status-filter" aria-label="啟用狀態">
+            <option value="">全部啟用狀態</option>
+            <option value="enabled">啟用</option>
+            <option value="disabled">停用</option>
+          </select>
+        </form>
+        <div class="list-card">
+          <div class="table-responsive" role="region" aria-label="帳號清單" tabindex="0">
+            <table class="table align-middle model-table account-table" aria-label="帳號清單">
+              <thead>
+                <tr>
+                  <th scope="col">姓名</th>
+                  <th scope="col">登入帳號</th>
+                  <th scope="col">身分</th>
+                  <th scope="col">狀態</th>
+                  <th scope="col">最近登入</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="account-rows"></tbody>
+            </table>
+          </div>
+          <footer id="account-count" class="list-count" role="status"></footer>
+        </div>
+      </section>
+      <section id="industry-list" class="workspace list-workspace" aria-labelledby="industries-heading" hidden>
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h1 id="industries-heading" tabindex="-1">產業管理</h1>
+            <p class="list-description">設定各產業的模型取用規則。</p>
+          </div>
+          <button class="btn primary" id="add-industry" type="button"><svg class="icon" aria-hidden="true">
+              <use href="#plus" />
+            </svg>新增產業</button>
+        </header>
+        <div class="list-card industry-list-card">
+          <div class="table-responsive">
+            <table class="table align-middle model-table industry-table" aria-label="產業清單">
+              <thead>
+                <tr>
+                  <th scope="col">產業別</th>
+                  <th scope="col">模型取用規則</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="industry-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
+        <header class="create-header">
+          <a class="back" href="#models"><svg class="icon" aria-hidden="true">
+              <use href="#left" />
+            </svg>返回列表</a>
+          <h1 id="create-heading" tabindex="-1">新增模型</h1>
+          <p id="create-context" hidden></p>
+        </header>
+        <ol class="card create-steps" aria-label="新增模型步驟">
+          <li aria-current="step"><span aria-hidden="true">1</span>基本資料</li>
+          <li><span aria-hidden="true">2</span>上傳模型資料</li>
+          <li><span aria-hidden="true">3</span>解析與確認</li>
+        </ol>
 
-      <div data-create-stage="package" hidden>
-        <section class="card create-card" aria-labelledby="create-package-title">
-          <div class="create-card-header">
-            <div><h2 id="create-package-title" tabindex="-1">模型套件</h2><p>一次選取包含權重、設定、說明與配方的模型資料夾。</p></div>
-            <div class="create-inline-actions">
-              <button class="btn" id="create-example" type="button">使用示意套件</button>
-              <button class="btn primary" id="create-pick-folder" type="button">選擇模型資料夾</button>
-              <input id="create-folder" type="file" webkitdirectory multiple hidden>
+        <form data-create-stage="basic" id="create-basic">
+          <section class="card create-card" aria-labelledby="create-basic-title">
+            <h2 id="create-basic-title" tabindex="-1">模型與初始版本</h2>
+            <div class="create-fields create-fields-two">
+              <div class="edit-field"><label for="create-name">模型名稱</label><input id="create-name" name="modelName"
+                  class="form-control" placeholder="輸入模型名稱" required></div>
+              <div class="edit-field"><label for="create-version">初始版本號</label><input id="create-version" name="version"
+                  class="form-control" value="v1.0" required></div>
+            </div>
+            <p>確認上傳後，系統會同時建立模型和初始版本。</p>
+          </section>
+          <footer class="create-actions"><a class="btn" href="#models">取消</a><button class="btn primary"
+              type="submit">下一步</button></footer>
+        </form>
+
+        <div data-create-stage="package" hidden>
+          <section class="card create-card" aria-labelledby="create-package-title">
+            <div class="create-card-header">
+              <div>
+                <h2 id="create-package-title" tabindex="-1">模型套件</h2>
+                <p>一次選取包含權重、設定、說明與配方的模型資料夾。</p>
+              </div>
+              <div class="create-inline-actions">
+                <button class="btn" id="create-example" type="button">使用示意套件</button>
+                <button class="btn primary" id="create-pick-folder" type="button">選擇模型資料夾</button>
+                <input id="create-folder" type="file" webkitdirectory multiple hidden>
+              </div>
+            </div>
+            <dl class="create-fields" id="create-package-details" aria-live="polite" hidden>
+              <div>
+                <dt>資料夾</dt>
+                <dd id="create-folder-name"></dd>
+              </div>
+              <div>
+                <dt>檔案數量</dt>
+                <dd id="create-file-count"></dd>
+              </div>
+              <div>
+                <dt>套件總容量</dt>
+                <dd id="create-total-size"></dd>
+              </div>
+            </dl>
+            <p class="create-error" id="create-package-error" role="alert" hidden></p>
+          </section>
+          <footer class="create-actions"><button class="btn" type="button" data-create-back="basic">上一步</button><button
+              class="btn primary" id="create-parse" type="button" disabled>上傳並解析</button></footer>
+        </div>
+
+        <section class="card create-card" data-create-stage="progress" aria-labelledby="create-progress-title" hidden>
+          <h2 id="create-progress-title" tabindex="-1">正在解析模型資料</h2>
+          <p id="create-progress-context"></p>
+          <progress id="create-progress" max="3" value="0" aria-labelledby="create-progress-title"></progress>
+          <ul class="create-progress-list" aria-live="polite">
+            <li>讀取模型資料 <span class="pill" data-parse-status>處理中</span></li>
+            <li>權重與索引核對 <span class="pill" data-parse-status>等待中</span></li>
+            <li>欄位與 Recipe 解析 <span class="pill" data-parse-status>等待中</span></li>
+          </ul>
+        </section>
+
+        <form data-create-stage="review" id="create-review" hidden>
+          <section class="card create-card" aria-labelledby="create-review-title">
+            <h2 id="create-review-title" tabindex="-1">確認解析結果</h2>
+            <p id="create-review-context"></p>
+            <div class="create-review-status" aria-live="polite">
+              <span class="pill pending" id="create-review-status">待補填或確認</span>
+              <span id="create-missing"></span>
+            </div>
+          </section>
+          <div class="columns">
+            <div class="stack">
+              <section class="card create-card" aria-labelledby="create-info-title">
+                <h2 id="create-info-title">模型資訊</h2>
+                <div class="create-fields">
+                  <div class="edit-field"><label for="create-publisher">發行商</label><input class="form-control"
+                      id="create-publisher" name="publisher" required></div>
+                  <div class="edit-field"><label for="create-country">發行國籍</label><select class="form-select"
+                      id="create-country" name="country" required>
+                      <option value="">選擇國家／地區</option>
+                    </select></div>
+                  <div class="edit-field"><label for="create-type">模型類型</label><select class="form-select"
+                      id="create-type" name="type" required>
+                      <option value="">選擇模型類型</option>
+                    </select></div>
+                  <div class="edit-field"><label for="create-precision">精度</label><input class="form-control"
+                      id="create-precision" name="precision"></div>
+                  <div class="edit-field"><label for="create-quantization">量化標示</label><input class="form-control"
+                      id="create-quantization" name="quantization"></div>
+                  <div class="edit-field"><label for="create-format">模型格式</label><input class="form-control"
+                      id="create-format" name="format"></div>
+                </div>
+                <details class="create-other">
+                  <summary>其他顯示欄位</summary>
+                  <div class="create-fields create-fields-two">
+                    <div class="edit-field"><label for="create-architecture">模型架構</label><input class="form-control"
+                        id="create-architecture" name="architecture"></div>
+                    <div class="edit-field"><label for="create-token-context">模型上下文長度</label><input class="form-control"
+                        id="create-token-context" name="context"></div>
+                  </div>
+                </details>
+              </section>
+              <section class="card create-card" aria-labelledby="create-card-title">
+                <div>
+                  <h2 id="create-card-title">Model Card</h2>
+                  <p id="create-card-source" hidden>已帶入 README.md</p>
+                </div>
+                <div class="create-fields create-fields-two">
+                  <div class="edit-field"><label for="create-overview">模型簡介</label><textarea class="form-control"
+                      id="create-overview" name="overview" rows="2"></textarea></div>
+                  <div class="edit-field"><label for="create-card-content">Model Card 內容</label><textarea
+                      class="form-control" id="create-card-content" name="cardContent" rows="2"></textarea></div>
+                  <div class="edit-field"><label for="create-use">適用情境</label><textarea class="form-control"
+                      id="create-use" name="use" rows="2"></textarea></div>
+                  <div class="edit-field"><label for="create-limitations">限制與注意事項</label><textarea class="form-control"
+                      id="create-limitations" name="limitations" rows="2"></textarea></div>
+                </div>
+              </section>
+            </div>
+            <aside class="stack" aria-label="套件檢查與 Recipe">
+              <section class="card create-card" aria-labelledby="create-check-title">
+                <h2 id="create-check-title">套件檢查</h2>
+                <dl class="create-fields create-fields-two">
+                  <div>
+                    <dt>套件總容量</dt>
+                    <dd id="create-review-size"></dd>
+                  </div>
+                  <div>
+                    <dt>檔案數量</dt>
+                    <dd id="create-review-count"></dd>
+                  </div>
+                </dl>
+                <p class="create-check-status" id="create-check-result"></p>
+              </section>
+              <section class="card create-card" aria-labelledby="create-recipe-title">
+                <h2 id="create-recipe-title">Recipe</h2>
+                <ul id="create-recipes" class="create-recipes"></ul>
+                <p id="create-recipe-empty" hidden>套件未提供可匯入的 Recipe。</p>
+              </section>
+            </aside>
+          </div>
+          <footer class="create-actions"><button class="btn" type="button"
+              data-create-back="package">上一步</button><button class="btn primary" id="create-confirm" type="submit"
+              disabled>確認上傳</button></footer>
+        </form>
+
+        <section class="card create-card create-success" data-create-stage="success"
+          aria-labelledby="create-success-title" hidden>
+          <span class="tile state" aria-hidden="true"><svg class="icon">
+              <use href="#check" />
+            </svg></span>
+          <div>
+            <h2 id="create-success-title" tabindex="-1">模型與初始版本已建立</h2>
+            <p id="create-success-context"></p>
+            <span class="pill state-draft">編輯中</span>
+            <p>可前往模型詳情查看資料與初始版本。</p>
+            <div class="create-inline-actions"><a class="btn primary" id="create-open-version"
+                href="#models">查看模型版本</a><a class="btn" href="#models">返回模型清單</a></div>
+          </div>
+        </section>
+      </section>
+      <div class="workspace" id="model-detail" hidden>
+        <a class="back" href="#models"><svg class="icon" aria-hidden="true">
+            <use href="#left" />
+          </svg>返回列表</a>
+        <header class="hero">
+          <div class="identity">
+            <span class="tile"><svg class="icon" aria-hidden="true">
+                <use href="#cube" />
+              </svg></span>
+            <div>
+              <div class="name-row">
+                <h1 id="detail-name" tabindex="-1" data-edit-read></h1>
+                <div class="edit-field" data-edit-field hidden><label for="model-name">模型名稱</label><input
+                    id="model-name" name="name" form="model-editor" class="form-control" required></div>
+                <span class="select">
+                  <select id="version" aria-label="查看模型版本">
+                  </select>
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#down" />
+                  </svg>
+                </span>
+                <span id="status" class="pill state" aria-live="polite">已上架</span>
+              </div>
+              <div id="detail-meta" class="detail-tags" aria-label="模型標籤"></div>
             </div>
           </div>
-          <dl class="create-fields" id="create-package-details" aria-live="polite" hidden>
-            <div><dt>資料夾</dt><dd id="create-folder-name"></dd></div>
-            <div><dt>檔案數量</dt><dd id="create-file-count"></dd></div>
-            <div><dt>套件總容量</dt><dd id="create-total-size"></dd></div>
-          </dl>
-          <p class="create-error" id="create-package-error" role="alert" hidden></p>
-        </section>
-        <footer class="create-actions"><button class="btn" type="button" data-create-back="basic">上一步</button><button class="btn primary" id="create-parse" type="button" disabled>上傳並解析</button></footer>
-      </div>
-
-      <section class="card create-card" data-create-stage="progress" aria-labelledby="create-progress-title" hidden>
-        <h2 id="create-progress-title" tabindex="-1">正在解析模型資料</h2>
-        <p id="create-progress-context"></p>
-        <progress id="create-progress" max="3" value="0" aria-labelledby="create-progress-title"></progress>
-        <ul class="create-progress-list" aria-live="polite">
-          <li>讀取模型資料 <span class="pill" data-parse-status>處理中</span></li>
-          <li>權重與索引核對 <span class="pill" data-parse-status>等待中</span></li>
-          <li>欄位與 Recipe 解析 <span class="pill" data-parse-status>等待中</span></li>
-        </ul>
-      </section>
-
-      <form data-create-stage="review" id="create-review" hidden>
-        <section class="card create-card" aria-labelledby="create-review-title">
-          <h2 id="create-review-title" tabindex="-1">確認解析結果</h2>
-          <p id="create-review-context"></p>
-          <div class="create-review-status" aria-live="polite">
-            <span class="pill pending" id="create-review-status">待補填或確認</span>
-            <span id="create-missing"></span>
+          <div class="actions" id="model-actions">
+            <button class="btn" type="button" id="withdraw-version">下架</button>
+            <button class="btn" type="button" id="edit-model"><svg class="icon" aria-hidden="true">
+                <use href="#edit" />
+              </svg>編輯模型</button>
+            <button class="btn primary" type="button" data-preview="更新版本">更新版本</button>
           </div>
-        </section>
-        <div class="columns">
+          <form id="model-editor" class="actions" hidden>
+            <button class="btn" type="button" id="cancel-model-edit">取消</button>
+            <button class="btn primary" type="submit">儲存</button>
+          </form>
+        </header>
+
+        <nav class="tabs" role="tablist" aria-label="模型詳情">
+          <button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true" type="button">資訊與 Model
+            Card</button>
+          <button id="tab-files" role="tab" aria-controls="files" aria-selected="false" tabindex="-1"
+            type="button">模型檔案</button>
+          <button id="tab-recipes" role="tab" aria-controls="recipes" aria-selected="false" tabindex="-1"
+            type="button">Recipe</button>
+          <button id="tab-versions" role="tab" aria-controls="versions" aria-selected="false" tabindex="-1"
+            type="button">版本資訊</button>
+        </nav>
+
+        <div id="overview" class="columns" role="tabpanel" aria-labelledby="tab-overview">
           <div class="stack">
-            <section class="card create-card" aria-labelledby="create-info-title">
-              <h2 id="create-info-title">模型資訊</h2>
-              <div class="create-fields">
-                <div class="edit-field"><label for="create-publisher">發行商</label><input class="form-control" id="create-publisher" name="publisher" required></div>
-                <div class="edit-field"><label for="create-country">發行國籍</label><select class="form-select" id="create-country" name="country" required><option value="">選擇國家／地區</option></select></div>
-                <div class="edit-field"><label for="create-type">模型類型</label><select class="form-select" id="create-type" name="type" required><option value="">選擇模型類型</option></select></div>
-                <div class="edit-field"><label for="create-precision">精度</label><input class="form-control" id="create-precision" name="precision"></div>
-                <div class="edit-field"><label for="create-quantization">量化標示</label><input class="form-control" id="create-quantization" name="quantization"></div>
-                <div class="edit-field"><label for="create-format">模型格式</label><input class="form-control" id="create-format" name="format"></div>
-              </div>
-              <details class="create-other">
-                <summary>其他顯示欄位</summary>
-                <div class="create-fields create-fields-two">
-                  <div class="edit-field"><label for="create-architecture">模型架構</label><input class="form-control" id="create-architecture" name="architecture"></div>
-                  <div class="edit-field"><label for="create-token-context">模型上下文長度</label><input class="form-control" id="create-token-context" name="context"></div>
+            <article class="card" aria-labelledby="model-info-title">
+              <h2 id="model-info-title">模型資訊</h2>
+              <dl class="specs">
+                <div data-edit-read>
+                  <dt>發行商</dt>
+                  <dd id="detail-publisher"></dd>
                 </div>
-              </details>
-            </section>
-            <section class="card create-card" aria-labelledby="create-card-title">
-              <div><h2 id="create-card-title">Model Card</h2><p id="create-card-source" hidden>已帶入 README.md</p></div>
-              <div class="create-fields create-fields-two">
-                <div class="edit-field"><label for="create-overview">模型簡介</label><textarea class="form-control" id="create-overview" name="overview" rows="2"></textarea></div>
-                <div class="edit-field"><label for="create-card-content">Model Card 內容</label><textarea class="form-control" id="create-card-content" name="cardContent" rows="2"></textarea></div>
-                <div class="edit-field"><label for="create-use">適用情境</label><textarea class="form-control" id="create-use" name="use" rows="2"></textarea></div>
-                <div class="edit-field"><label for="create-limitations">限制與注意事項</label><textarea class="form-control" id="create-limitations" name="limitations" rows="2"></textarea></div>
-              </div>
-            </section>
-          </div>
-          <aside class="stack" aria-label="套件檢查與 Recipe">
-            <section class="card create-card" aria-labelledby="create-check-title">
-              <h2 id="create-check-title">套件檢查</h2>
-              <dl class="create-fields create-fields-two">
-                <div><dt>套件總容量</dt><dd id="create-review-size"></dd></div>
-                <div><dt>檔案數量</dt><dd id="create-review-count"></dd></div>
+                <div class="edit-field" data-edit-field hidden>
+                  <dt><label for="model-publisher">發行商</label></dt>
+                  <dd><input id="model-publisher" name="publisher" form="model-editor" class="form-control" required>
+                  </dd>
+                </div>
+                <div data-edit-read>
+                  <dt>發行國籍</dt>
+                  <dd id="detail-country"></dd>
+                </div>
+                <div class="edit-field" data-edit-field hidden>
+                  <dt><label for="model-country">發行國籍</label></dt>
+                  <dd><select id="model-country" name="country" form="model-editor" class="form-select"
+                      required></select></dd>
+                </div>
+                <div data-edit-read>
+                  <dt>模型類型</dt>
+                  <dd id="detail-type"></dd>
+                </div>
+                <div class="edit-field" data-edit-field hidden>
+                  <dt><label for="model-type">模型類型</label></dt>
+                  <dd><select id="model-type" name="type" form="model-editor" class="form-select" required></select>
+                  </dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>精度</dt>
+                  <dd id="detail-precision"></dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>量化標示</dt>
+                  <dd id="detail-quantization"></dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>模型參數量</dt>
+                  <dd>30.7B</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>模型架構</dt>
+                  <dd id="detail-architecture">Gemma 4</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>模型上下文長度</dt>
+                  <dd id="context"></dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>模型格式</dt>
+                  <dd id="detail-format">Safetensors</dd>
+                </div>
               </dl>
-              <p class="create-check-status" id="create-check-result"></p>
+            </article>
+
+            <article class="card" aria-labelledby="model-card-title">
+              <h2 id="model-card-title">Model Card</h2>
+              <div class="usage">
+                <div data-edit-read>
+                  <h3>模型簡介</h3>
+                  <p id="detail-intro"></p>
+                </div>
+                <div class="edit-field" data-edit-field hidden><label for="model-overview">模型簡介</label><textarea
+                    id="model-overview" name="overview" form="model-editor" class="form-control"></textarea></div>
+                <div class="edit-field" data-edit-field hidden><label for="model-cardContent">Model Card
+                    內容</label><textarea id="model-cardContent" name="cardContent" form="model-editor"
+                    class="form-control"></textarea></div>
+                <div id="detail-use" data-edit-read>
+                  <h3>適用情境</h3>
+                  <p id="use-cases"></p>
+                </div>
+                <div class="edit-field" data-edit-field hidden><label for="model-use">適用情境</label><textarea
+                    id="model-use" name="use" form="model-editor" class="form-control"></textarea></div>
+                <div id="detail-limitations" data-edit-read>
+                  <h3>限制與注意事項</h3>
+                  <p id="limitations"></p>
+                </div>
+                <div class="edit-field" data-edit-field hidden><label for="model-limitations">限制與注意事項</label><textarea
+                    id="model-limitations" name="limitations" form="model-editor" class="form-control"></textarea></div>
+                <div id="detail-card-content-block" data-edit-read hidden>
+                  <h3>Model Card 內容</h3>
+                  <p id="detail-card-content"></p>
+                </div>
+                <div id="model-card-attachments" data-edit-read>
+                  <h3>Model Card 與附件</h3>
+                  <button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true">
+                      <use href="#file" />
+                    </svg>README.md</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="stack" aria-label="規格與版本、下載">
+            <section class="card specification-card" id="detail-specs" aria-labelledby="specification-title" hidden>
+              <div class="card-title">
+                <div class="start"><span class="tile"><svg class="icon" aria-hidden="true">
+                      <use href="#settings" />
+                    </svg></span>
+                  <h2 id="specification-title">規格與版本</h2>
+                </div>
+              </div>
+              <dl class="specification-list">
+                <div data-technical-spec hidden>
+                  <dt>基礎模型與關係</dt>
+                  <dd>google/gemma-4-31b-it · 量化</dd>
+                </div>
+                <div data-edit-read>
+                  <dt>支援語言</dt>
+                  <dd id="detail-language"></dd>
+                </div>
+                <div class="edit-field" data-edit-field hidden>
+                  <dt><label for="model-language">支援語言</label></dt>
+                  <dd><input id="model-language" name="language" form="model-editor" class="form-control"></dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>輸入與輸出模態</dt>
+                  <dd>文字、圖片、影片 → 文字</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>任務與功能標籤</dt>
+                  <dd>文字生成、推理、工具呼叫</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>容量摘要</dt>
+                  <dd><span id="specification-size"></span>　套件容量</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>授權名稱</dt>
+                  <dd>Apache License 2.0</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>參考連結</dt>
+                  <dd>授權條款 ／ 原始模型來源</dd>
+                </div>
+                <div data-technical-spec hidden>
+                  <dt>建立、更新與發布</dt>
+                  <dd>平台管理員 · 2026/11/24</dd>
+                </div>
+              </dl>
             </section>
-            <section class="card create-card" aria-labelledby="create-recipe-title">
-              <h2 id="create-recipe-title">Recipe</h2>
-              <ul id="create-recipes" class="create-recipes"></ul>
-              <p id="create-recipe-empty" hidden>套件未提供可匯入的 Recipe。</p>
+            <section class="card">
+              <div class="card-title">
+                <div class="start"><span class="tile"><svg class="icon" aria-hidden="true">
+                      <use href="#archive" />
+                    </svg></span>
+                  <h2>下載</h2>
+                </div>
+              </div>
+              <div class="size">
+                <div class="d-flex align-items-center justify-content-between gap-2"><span>版本</span><strong
+                    id="download-version"></strong></div>
+                <div class="d-flex align-items-center justify-content-between gap-2"><span>套件總容量</span><strong
+                    id="size"></strong></div>
+              </div>
+              <div class="downloads">
+                <button class="btn primary" type="button" data-preview="下載完整模型套件"><svg class="icon" aria-hidden="true">
+                    <use href="#download" />
+                  </svg>下載完整模型套件</button>
+                <button class="btn" type="button" id="download-card"><svg class="icon" aria-hidden="true">
+                    <use href="#file" />
+                  </svg>下載 Model Card 資料</button>
+              </div>
             </section>
           </aside>
         </div>
-        <footer class="create-actions"><button class="btn" type="button" data-create-back="package">上一步</button><button class="btn primary" id="create-confirm" type="submit" disabled>確認上傳</button></footer>
-      </form>
 
-      <section class="card create-card create-success" data-create-stage="success" aria-labelledby="create-success-title" hidden>
-        <span class="tile state" aria-hidden="true"><svg class="icon"><use href="#check"/></svg></span>
-        <div>
-          <h2 id="create-success-title" tabindex="-1">模型與初始版本已建立</h2>
-          <p id="create-success-context"></p>
-          <span class="pill state-draft">編輯中</span>
-          <p>可前往模型詳情查看資料與初始版本。</p>
-          <div class="create-inline-actions"><a class="btn primary" id="create-open-version" href="#models">查看模型版本</a><a class="btn" href="#models">返回模型清單</a></div>
-        </div>
-      </section>
-    </section>
-    <div class="workspace" id="model-detail" hidden>
-      <a class="back" href="#models"><svg class="icon" aria-hidden="true"><use href="#left"/></svg>返回列表</a>
-      <header class="hero">
-        <div class="identity">
-          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg></span>
-          <div>
-            <div class="name-row">
-              <h1 id="detail-name" tabindex="-1" data-edit-read></h1>
-              <div class="edit-field" data-edit-field hidden><label for="model-name">模型名稱</label><input id="model-name" name="name" form="model-editor" class="form-control" required></div>
-              <span class="select">
-                <select id="version" aria-label="查看模型版本">
-                </select>
-                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
-              </span>
-              <span id="status" class="pill state" aria-live="polite">已上架</span>
-            </div>
-            <div id="detail-meta" class="detail-tags" aria-label="模型標籤"></div>
+        <section id="files" class="card" role="tabpanel" aria-labelledby="tab-files" hidden>
+          <div class="card-title">
+            <h2>模型檔案</h2><button class="btn" type="button" data-preview="下載完整模型套件">下載完整模型套件</button>
           </div>
-        </div>
-        <div class="actions" id="model-actions">
-          <button class="btn" type="button" id="withdraw-version">下架</button>
-          <button class="btn" type="button" id="edit-model"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>編輯模型</button>
-          <button class="btn primary" type="button" data-preview="更新版本">更新版本</button>
-        </div>
-        <form id="model-editor" class="actions" hidden>
-          <button class="btn" type="button" id="cancel-model-edit">取消</button>
-          <button class="btn primary" type="submit">儲存</button>
-        </form>
-      </header>
-
-      <nav class="tabs" role="tablist" aria-label="模型詳情">
-        <button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true" type="button">資訊與 Model Card</button>
-        <button id="tab-files" role="tab" aria-controls="files" aria-selected="false" tabindex="-1" type="button">模型檔案</button>
-        <button id="tab-recipes" role="tab" aria-controls="recipes" aria-selected="false" tabindex="-1" type="button">Recipe</button>
-        <button id="tab-versions" role="tab" aria-controls="versions" aria-selected="false" tabindex="-1" type="button">版本資訊</button>
-      </nav>
-
-      <div id="overview" class="columns" role="tabpanel" aria-labelledby="tab-overview">
-        <div class="stack">
-          <article class="card" aria-labelledby="model-info-title">
-            <h2 id="model-info-title">模型資訊</h2>
-            <dl class="specs">
-              <div data-edit-read><dt>發行商</dt><dd id="detail-publisher"></dd></div>
-              <div class="edit-field" data-edit-field hidden><dt><label for="model-publisher">發行商</label></dt><dd><input id="model-publisher" name="publisher" form="model-editor" class="form-control" required></dd></div>
-              <div data-edit-read><dt>發行國籍</dt><dd id="detail-country"></dd></div>
-              <div class="edit-field" data-edit-field hidden><dt><label for="model-country">發行國籍</label></dt><dd><select id="model-country" name="country" form="model-editor" class="form-select" required></select></dd></div>
-              <div data-edit-read><dt>模型類型</dt><dd id="detail-type"></dd></div>
-              <div class="edit-field" data-edit-field hidden><dt><label for="model-type">模型類型</label></dt><dd><select id="model-type" name="type" form="model-editor" class="form-select" required></select></dd></div>
-              <div data-technical-spec hidden><dt>精度</dt><dd id="detail-precision"></dd></div>
-              <div data-technical-spec hidden><dt>量化標示</dt><dd id="detail-quantization"></dd></div>
-              <div data-technical-spec hidden><dt>模型參數量</dt><dd>30.7B</dd></div>
-              <div data-technical-spec hidden><dt>模型架構</dt><dd id="detail-architecture">Gemma 4</dd></div>
-              <div data-technical-spec hidden><dt>模型上下文長度</dt><dd id="context"></dd></div>
-              <div data-technical-spec hidden><dt>模型格式</dt><dd id="detail-format">Safetensors</dd></div>
-            </dl>
-          </article>
-
-          <article class="card" aria-labelledby="model-card-title">
-            <h2 id="model-card-title">Model Card</h2>
-            <div class="usage">
-              <div data-edit-read><h3>模型簡介</h3><p id="detail-intro"></p></div>
-              <div class="edit-field" data-edit-field hidden><label for="model-overview">模型簡介</label><textarea id="model-overview" name="overview" form="model-editor" class="form-control"></textarea></div>
-              <div class="edit-field" data-edit-field hidden><label for="model-cardContent">Model Card 內容</label><textarea id="model-cardContent" name="cardContent" form="model-editor" class="form-control"></textarea></div>
-              <div id="detail-use" data-edit-read><h3>適用情境</h3><p id="use-cases"></p></div>
-              <div class="edit-field" data-edit-field hidden><label for="model-use">適用情境</label><textarea id="model-use" name="use" form="model-editor" class="form-control"></textarea></div>
-              <div id="detail-limitations" data-edit-read><h3>限制與注意事項</h3><p id="limitations"></p></div>
-              <div class="edit-field" data-edit-field hidden><label for="model-limitations">限制與注意事項</label><textarea id="model-limitations" name="limitations" form="model-editor" class="form-control"></textarea></div>
-              <div id="detail-card-content-block" data-edit-read hidden><h3>Model Card 內容</h3><p id="detail-card-content"></p></div>
-              <div id="model-card-attachments" data-edit-read>
-                <h3>Model Card 與附件</h3>
-                <button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true"><use href="#file"/></svg>README.md</button>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <aside class="stack" aria-label="規格與版本、下載">
-          <section class="card specification-card" id="detail-specs" aria-labelledby="specification-title" hidden>
-            <div class="card-title">
-              <div class="start"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#settings"/></svg></span><h2 id="specification-title">規格與版本</h2></div>
-            </div>
-            <dl class="specification-list">
-              <div data-technical-spec hidden><dt>基礎模型與關係</dt><dd>google/gemma-4-31b-it · 量化</dd></div>
-              <div data-edit-read><dt>支援語言</dt><dd id="detail-language"></dd></div>
-              <div class="edit-field" data-edit-field hidden><dt><label for="model-language">支援語言</label></dt><dd><input id="model-language" name="language" form="model-editor" class="form-control"></dd></div>
-              <div data-technical-spec hidden><dt>輸入與輸出模態</dt><dd>文字、圖片、影片 → 文字</dd></div>
-              <div data-technical-spec hidden><dt>任務與功能標籤</dt><dd>文字生成、推理、工具呼叫</dd></div>
-              <div data-technical-spec hidden><dt>容量摘要</dt><dd><span id="specification-size"></span>　套件容量</dd></div>
-              <div data-technical-spec hidden><dt>授權名稱</dt><dd>Apache License 2.0</dd></div>
-              <div data-technical-spec hidden><dt>參考連結</dt><dd>授權條款 ／ 原始模型來源</dd></div>
-              <div data-technical-spec hidden><dt>建立、更新與發布</dt><dd>平台管理員 · 2026/11/24</dd></div>
-            </dl>
-          </section>
-          <section class="card">
-            <div class="card-title"><div class="start"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#archive"/></svg></span><h2>下載</h2></div></div>
-            <div class="size">
-              <div class="d-flex align-items-center justify-content-between gap-2"><span>版本</span><strong id="download-version"></strong></div>
-              <div class="d-flex align-items-center justify-content-between gap-2"><span>套件總容量</span><strong id="size"></strong></div>
-            </div>
-            <div class="downloads">
-              <button class="btn primary" type="button" data-preview="下載完整模型套件"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>下載完整模型套件</button>
-              <button class="btn" type="button" id="download-card"><svg class="icon" aria-hidden="true"><use href="#file"/></svg>下載 Model Card 資料</button>
-            </div>
-          </section>
-        </aside>
-      </div>
-
-      <section id="files" class="card" role="tabpanel" aria-labelledby="tab-files" hidden>
-        <div class="card-title"><h2>模型檔案</h2><button class="btn" type="button" data-preview="下載完整模型套件">下載完整模型套件</button></div>
-        <p id="files-empty" hidden>此模型尚未提供示意檔案。</p>
-        <div id="file-list" class="table-wrap"><table>
-          <thead><tr><th scope="col">檔案</th><th scope="col">用途</th></tr></thead>
-          <tbody>
-            <tr><td>config.json</td><td>模型設定</td></tr>
-            <tr><td>model.safetensors.index.json</td><td>權重分片索引</td></tr>
-            <tr><td>tokenizer.json</td><td>Tokenizer</td></tr>
-            <tr><td><button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true"><use href="#file"/></svg>README.md</button></td><td>Model Card 原始資料</td></tr>
-          </tbody>
-          <tbody id="created-file-rows" hidden></tbody>
-        </table></div>
-      </section>
-
-      <section id="recipes" class="card" role="tabpanel" aria-labelledby="tab-recipes" hidden>
-        <h2>部署配方</h2>
-        <p>配方與所選模型版本關聯。</p>
-        <div class="table-wrap"><table>
-          <thead><tr><th scope="col">配方名稱</th><th scope="col">適用終端</th><th scope="col">目標硬體</th><th scope="col">推論引擎</th><th scope="col">操作</th></tr></thead>
-          <tbody id="recipe-table"></tbody>
-        </table></div>
-        <section class="section" id="recipe-example" hidden>
-          <h3 id="recipe-example-name"></h3>
-          <p>Recipe JSON 示意</p>
-          <pre class="recipe-json" id="recipe-json" tabindex="0"></pre>
+          <p id="files-empty" hidden>此模型尚未提供示意檔案。</p>
+          <div id="file-list" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">檔案</th>
+                  <th scope="col">用途</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>config.json</td>
+                  <td>模型設定</td>
+                </tr>
+                <tr>
+                  <td>model.safetensors.index.json</td>
+                  <td>權重分片索引</td>
+                </tr>
+                <tr>
+                  <td>tokenizer.json</td>
+                  <td>Tokenizer</td>
+                </tr>
+                <tr>
+                  <td><button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true">
+                        <use href="#file" />
+                      </svg>README.md</button></td>
+                  <td>Model Card 原始資料</td>
+                </tr>
+              </tbody>
+              <tbody id="created-file-rows" hidden></tbody>
+            </table>
+          </div>
         </section>
-      </section>
 
-      <section id="versions" class="card" role="tabpanel" aria-labelledby="tab-versions" hidden>
-        <h2>版本資訊</h2>
-        <p>可選擇版本查看其資料、下載套件與 Recipe。</p>
-        <div class="table-wrap"><table>
-          <thead><tr><th scope="col">版本</th><th scope="col">資料狀態</th><th scope="col">上架日期</th><th scope="col">更新說明</th><th scope="col">操作</th></tr></thead>
-          <tbody id="version-rows"></tbody>
-        </table></div>
-      </section>
-    </div>
-  </main>
-</div>
-<dialog id="preview-dialog" aria-labelledby="dialog-title">
-  <h2 id="dialog-title"></h2>
-  <p id="dialog-copy"></p>
-  <form method="dialog"><button class="btn" type="submit">關閉</button></form>
-</dialog>
-<dialog id="recipe-editor-dialog" aria-labelledby="recipe-editor-title">
-  <form id="recipe-editor">
-    <div class="recipe-editor-header">
-      <div><h2 id="recipe-editor-title">編輯 Recipe</h2><p id="recipe-editor-context"></p></div>
-      <button class="btn" type="button" data-close-recipe aria-label="關閉">×</button>
-    </div>
-    <div class="recipe-editor-body">
-      <div class="edit-field"><label for="recipe-name">Recipe 名稱</label><input id="recipe-name" name="name" class="form-control" required></div>
-      <div class="recipe-editor-grid">
-        <div class="edit-field"><label for="recipe-product">適用終端產品</label><select id="recipe-product" name="product" class="form-select"></select></div>
-        <div class="edit-field"><label for="recipe-hardware">目標硬體／機型</label><select id="recipe-hardware" name="hardware" class="form-select"></select></div>
-        <div class="edit-field"><label for="recipe-engine">推論引擎</label><select id="recipe-engine" name="engine" class="form-select"></select></div>
+        <section id="recipes" class="card" role="tabpanel" aria-labelledby="tab-recipes" hidden>
+          <h2>部署配方</h2>
+          <p>配方與所選模型版本關聯。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">配方名稱</th>
+                  <th scope="col">適用終端</th>
+                  <th scope="col">目標硬體</th>
+                  <th scope="col">推論引擎</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="recipe-table"></tbody>
+            </table>
+          </div>
+          <section class="section" id="recipe-example" hidden>
+            <h3 id="recipe-example-name"></h3>
+            <p>Recipe JSON 示意</p>
+            <pre class="recipe-json" id="recipe-json" tabindex="0"></pre>
+          </section>
+        </section>
+
+        <section id="versions" class="card" role="tabpanel" aria-labelledby="tab-versions" hidden>
+          <h2>版本資訊</h2>
+          <p>可選擇版本查看其資料、下載套件與 Recipe。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">版本</th>
+                  <th scope="col">資料狀態</th>
+                  <th scope="col">上架日期</th>
+                  <th scope="col">更新說明</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="version-rows"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <div class="edit-field"><label for="recipe-editor-json">Recipe JSON</label><textarea id="recipe-editor-json" name="json" class="form-control" rows="9" spellcheck="false" required></textarea></div>
-    </div>
-    <div class="recipe-editor-footer">
-      <button class="btn" type="button" data-close-recipe>取消</button>
-      <button class="btn primary" type="submit">儲存變更</button>
-    </div>
-  </form>
-</dialog>
-<dialog id="withdraw-dialog" aria-labelledby="withdraw-title" aria-describedby="withdraw-description">
-  <form method="dialog" id="withdraw-form">
-    <header class="recipe-editor-header">
-      <div>
-        <h2 id="withdraw-title">確認下架模型版本</h2>
-        <p id="withdraw-description">請確認這次操作的模型項目與版本。</p>
+    </main>
+  </div>
+  <dialog id="preview-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-copy"></p>
+    <form method="dialog"><button class="btn" type="submit">關閉</button></form>
+  </dialog>
+  <dialog id="recipe-editor-dialog" aria-labelledby="recipe-editor-title">
+    <form id="recipe-editor">
+      <div class="recipe-editor-header">
+        <div>
+          <h2 id="recipe-editor-title">編輯 Recipe</h2>
+          <p id="recipe-editor-context"></p>
+        </div>
+        <button class="btn" type="button" data-close-recipe aria-label="關閉">×</button>
       </div>
-      <button class="btn" type="submit" value="cancel" aria-label="關閉">×</button>
-    </header>
-    <div class="recipe-editor-body">
-      <dl class="withdraw-details">
-        <div><dt>模型名稱</dt><dd id="withdraw-model-name"></dd></div>
-        <div><dt>版本</dt><dd id="withdraw-version-number"></dd></div>
-      </dl>
-      <div class="withdraw-warning">
-        <strong>下架後停止提供這個版本的新下載。</strong>
-        <p>可在版本資訊查看既有資料。</p>
+      <div class="recipe-editor-body">
+        <div class="edit-field"><label for="recipe-name">Recipe 名稱</label><input id="recipe-name" name="name"
+            class="form-control" required></div>
+        <div class="recipe-editor-grid">
+          <div class="edit-field"><label for="recipe-product">適用終端產品</label><select id="recipe-product" name="product"
+              class="form-select"></select></div>
+          <div class="edit-field"><label for="recipe-hardware">目標硬體／機型</label><select id="recipe-hardware"
+              name="hardware" class="form-select"></select></div>
+          <div class="edit-field"><label for="recipe-engine">推論引擎</label><select id="recipe-engine" name="engine"
+              class="form-select"></select></div>
+        </div>
+        <div class="edit-field"><label for="recipe-editor-json">Recipe JSON</label><textarea id="recipe-editor-json"
+            name="json" class="form-control" rows="9" spellcheck="false" required></textarea></div>
       </div>
-    </div>
-    <footer class="recipe-editor-footer">
-      <button class="btn" type="submit" value="cancel" autofocus>取消</button>
-      <button class="btn withdraw-confirm" type="submit" value="confirm">確認下架</button>
-    </footer>
-  </form>
-</dialog>
-<div id="account-modal" class="modal admin-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
+      <div class="recipe-editor-footer">
+        <button class="btn" type="button" data-close-recipe>取消</button>
+        <button class="btn primary" type="submit">儲存變更</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="withdraw-dialog" aria-labelledby="withdraw-title" aria-describedby="withdraw-description">
+    <form method="dialog" id="withdraw-form">
       <header class="recipe-editor-header">
-        <div><h2 id="account-modal-title"></h2><p id="account-modal-description"></p></div>
-        <button class="btn" type="button" data-close-account aria-label="關閉">×</button>
+        <div>
+          <h2 id="withdraw-title">確認下架模型版本</h2>
+          <p id="withdraw-description">請確認這次操作的模型項目與版本。</p>
+        </div>
+        <button class="btn" type="submit" value="cancel" aria-label="關閉">×</button>
       </header>
-      <form id="account-editor" class="admin-modal-form" hidden>
-        <div class="modal-body recipe-editor-body">
-          <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name" class="form-control" placeholder="輸入姓名" required></div>
-          <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email" type="email" class="form-control" placeholder="name@example.com" required></div>
-          <div class="edit-field"><label for="account-role">身分</label>
-            <select id="account-role" name="role" class="form-select">
-              <option value="member">使用者</option><option value="admin">系統管理員</option>
-            </select>
+      <div class="recipe-editor-body">
+        <dl class="withdraw-details">
+          <div>
+            <dt>模型名稱</dt>
+            <dd id="withdraw-model-name"></dd>
           </div>
-          <div class="edit-field account-editor-status" id="account-editor-status" hidden>
-            <label for="account-edit-status">帳號狀態</label>
-            <select class="form-select" id="account-edit-status">
-              <option value="enabled">啟用</option><option value="disabled">停用</option>
-            </select>
+          <div>
+            <dt>版本</dt>
+            <dd id="withdraw-version-number"></dd>
           </div>
+        </dl>
+        <div class="withdraw-warning">
+          <strong>下架後停止提供這個版本的新下載。</strong>
+          <p>可在版本資訊查看既有資料。</p>
         </div>
-        <footer class="recipe-editor-footer">
-          <button class="btn" type="button" data-close-account>取消</button>
-          <button class="btn primary" type="submit">儲存帳號</button>
-        </footer>
-      </form>
-      <form id="account-confirmation" class="admin-modal-form" hidden>
-        <div class="modal-body recipe-editor-body">
-          <dl class="withdraw-details">
-            <div><dt>姓名</dt><dd id="account-confirm-name"></dd></div>
-            <div><dt>登入帳號</dt><dd id="account-confirm-email"></dd></div>
-          </dl>
-          <p id="account-confirm-message" class="withdraw-warning"></p>
-        </div>
-        <footer class="recipe-editor-footer">
-          <button class="btn" type="button" data-close-account>取消</button>
-          <button class="btn" id="account-confirm-submit" type="submit"></button>
-        </footer>
-      </form>
+      </div>
+      <footer class="recipe-editor-footer">
+        <button class="btn" type="submit" value="cancel" autofocus>取消</button>
+        <button class="btn withdraw-confirm" type="submit" value="confirm">確認下架</button>
+      </footer>
+    </form>
+  </dialog>
+  <div id="account-modal" class="modal admin-modal" role="dialog" aria-modal="true"
+    aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <header class="recipe-editor-header">
+          <div>
+            <h2 id="account-modal-title"></h2>
+            <p id="account-modal-description"></p>
+          </div>
+          <button class="btn" type="button" data-close-account aria-label="關閉">×</button>
+        </header>
+        <form id="account-editor" class="admin-modal-form" hidden>
+          <div class="modal-body recipe-editor-body">
+            <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name"
+                class="form-control" placeholder="輸入姓名" required></div>
+            <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email"
+                type="email" class="form-control" placeholder="name@example.com" required></div>
+            <div class="edit-field"><label for="account-role">身分</label>
+              <select id="account-role" name="role" class="form-select">
+                <option value="member">使用者</option>
+                <option value="admin">系統管理員</option>
+              </select>
+            </div>
+            <div class="edit-field account-editor-status" id="account-editor-status" hidden>
+              <label for="account-edit-status">帳號狀態</label>
+              <select class="form-select" id="account-edit-status">
+                <option value="enabled">啟用</option>
+                <option value="disabled">停用</option>
+              </select>
+            </div>
+          </div>
+          <footer class="recipe-editor-footer">
+            <button class="btn" type="button" data-close-account>取消</button>
+            <button class="btn primary" type="submit">儲存帳號</button>
+          </footer>
+        </form>
+        <form id="account-confirmation" class="admin-modal-form" hidden>
+          <div class="modal-body recipe-editor-body">
+            <dl class="withdraw-details">
+              <div>
+                <dt>姓名</dt>
+                <dd id="account-confirm-name"></dd>
+              </div>
+              <div>
+                <dt>登入帳號</dt>
+                <dd id="account-confirm-email"></dd>
+              </div>
+            </dl>
+            <p id="account-confirm-message" class="withdraw-warning"></p>
+          </div>
+          <footer class="recipe-editor-footer">
+            <button class="btn" type="button" data-close-account>取消</button>
+            <button class="btn" id="account-confirm-submit" type="submit"></button>
+          </footer>
+        </form>
+      </div>
     </div>
   </div>
-</div>
-<div id="industry-modal" class="modal admin-modal" role="dialog" aria-modal="true" aria-labelledby="industry-modal-title" hidden>
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
-      <header class="recipe-editor-header">
-        <h2 id="industry-modal-title"></h2>
-        <button class="btn" type="button" data-close-industry aria-label="關閉">×</button>
-      </header>
-      <form id="industry-editor" class="admin-modal-form">
-        <div class="modal-body recipe-editor-body">
-          <div class="edit-field">
-            <label for="industry-name">產業名稱</label>
-            <input id="industry-name" name="name" class="form-control" placeholder="輸入產業名稱" required>
+  <div id="industry-modal" class="modal admin-modal" role="dialog" aria-modal="true"
+    aria-labelledby="industry-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <header class="recipe-editor-header">
+          <h2 id="industry-modal-title"></h2>
+          <button class="btn" type="button" data-close-industry aria-label="關閉">×</button>
+        </header>
+        <form id="industry-editor" class="admin-modal-form">
+          <div class="modal-body recipe-editor-body">
+            <div class="edit-field">
+              <label for="industry-name">產業名稱</label>
+              <input id="industry-name" name="name" class="form-control" placeholder="輸入產業名稱" required>
+            </div>
+            <fieldset class="industry-rules">
+              <legend>模型取用規則</legend>
+              <label class="industry-rule">
+                <input class="form-check-input" type="radio" name="rule" value="standard" required
+                  aria-labelledby="industry-standard-label" aria-describedby="industry-standard-description">
+                <span><strong id="industry-standard-label">依一般取用規則</strong><small
+                    id="industry-standard-description">依金鑰資格及版本上架狀態提供模型。</small></span>
+              </label>
+              <label class="industry-rule">
+                <input class="form-check-input" type="radio" name="rule" value="restricted"
+                  aria-labelledby="industry-restricted-label" aria-describedby="industry-restricted-description">
+                <span><strong id="industry-restricted-label">限制取用中國來源模型</strong><small
+                    id="industry-restricted-description">限制查詢與下載發行國籍為中國的模型，以及取得其 Recipe。</small></span>
+              </label>
+            </fieldset>
           </div>
-          <fieldset class="industry-rules">
-            <legend>模型取用規則</legend>
-            <label class="industry-rule">
-              <input class="form-check-input" type="radio" name="rule" value="standard" required aria-labelledby="industry-standard-label" aria-describedby="industry-standard-description">
-              <span><strong id="industry-standard-label">依一般取用規則</strong><small id="industry-standard-description">依金鑰資格及版本上架狀態提供模型。</small></span>
-            </label>
-            <label class="industry-rule">
-              <input class="form-check-input" type="radio" name="rule" value="restricted" aria-labelledby="industry-restricted-label" aria-describedby="industry-restricted-description">
-              <span><strong id="industry-restricted-label">限制取用中國來源模型</strong><small id="industry-restricted-description">限制查詢與下載發行國籍為中國的模型，以及取得其 Recipe。</small></span>
-            </label>
-          </fieldset>
-        </div>
-        <footer class="recipe-editor-footer">
-          <button class="btn" type="button" data-close-industry>取消</button>
-          <button class="btn primary" type="submit" disabled>儲存產業</button>
-        </footer>
-      </form>
+          <footer class="recipe-editor-footer">
+            <button class="btn" type="button" data-close-industry>取消</button>
+            <button class="btn primary" type="submit" disabled>儲存產業</button>
+          </footer>
+        </form>
+      </div>
     </div>
   </div>
-</div>
-<script src="js/models.js" defer></script>
-<script src="js/create-model.js?v=readme-preview-1" defer></script>
-<script src="js/accounts.js?v=industry-management-1" defer></script>
-<script src="js/industries.js?v=industry-management-1" defer></script>
-<script src="js/registry.js?v=readme-preview-1" defer></script>
+  <script src="js/models.js" defer></script>
+  <script src="js/create-model.js?v=readme-preview-1" defer></script>
+  <script src="js/accounts.js?v=industry-management-1" defer></script>
+  <script src="js/industries.js?v=industry-management-1" defer></script>
+  <script src="js/registry.js?v=readme-preview-1" defer></script>
 </body>
+
 </html>
