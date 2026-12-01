@@ -1236,47 +1236,47 @@ main {
   overflow-wrap: anywhere;
 }
 
-.account-modal.modal {
+.admin-modal.modal {
   display: block;
   background: #0d1b305c;
 }
 
-.account-modal .modal-dialog {
+.admin-modal .modal-dialog {
   width: min(776px, calc(100% - 32px));
   max-width: none;
   margin-inline: auto;
 }
 
-.account-modal:has(#account-editor[hidden]) .modal-dialog {
+#account-modal:has(#account-editor[hidden]) .modal-dialog {
   width: min(676px, calc(100% - 32px));
 }
 
-.account-modal .modal-content {
+.admin-modal .modal-content {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
 }
 
-.account-modal .recipe-editor-header {
+.admin-modal .recipe-editor-header {
   flex-shrink: 0;
 }
 
-.account-modal .recipe-editor-header h2 {
+.admin-modal .recipe-editor-header h2 {
   font-weight: 700;
 }
 
-.account-modal .recipe-editor-header p {
+.admin-modal .recipe-editor-header p {
   color: var(--muted);
 }
 
-.account-modal-form {
+.admin-modal-form {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.account-modal .recipe-editor-footer {
+.admin-modal .recipe-editor-footer {
   flex-shrink: 0;
 }
 
@@ -1301,8 +1301,73 @@ main {
   color: var(--deep-blue);
 }
 
-body:has(.account-modal:not([hidden])) {
+body:has(.admin-modal:not([hidden])) {
   overflow: hidden;
+}
+
+#system-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.industry-list-card {
+  margin-top: 24px;
+}
+
+.industry-table {
+  min-width: 0;
+}
+
+.industry-table th[scope="row"] {
+  overflow-wrap: anywhere;
+}
+
+.industry-table .pill {
+  display: inline-block;
+  white-space: normal;
+}
+
+.industry-rules {
+  display: grid;
+  gap: 8px;
+}
+
+.industry-rules legend {
+  float: none;
+  margin-bottom: 6px;
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.industry-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.industry-rule:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--pale-blue);
+}
+
+.industry-rule input {
+  flex-shrink: 0;
+}
+
+.industry-rule input:checked {
+  border-color: var(--blue);
+  background-color: var(--blue);
+}
+
+.industry-rule small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
 }
 
 @media (max-width: 700px) {
@@ -1332,5 +1397,33 @@ body:has(.account-modal:not([hidden])) {
     margin-left: auto;
     white-space: nowrap;
     color: var(--blue);
+  }
+
+  .crumb #mobile-industries-link {
+    margin-left: 0;
+  }
+
+  #system-crumb {
+    display: none;
+  }
+
+  .industry-table tr > :first-child {
+    padding-left: 10px;
+  }
+
+  .industry-table tr > :last-child {
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .crumb:has(#mobile-industries-link:not([hidden])) > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .industry-table thead th {
+    white-space: normal;
   }
 }

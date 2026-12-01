@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=account-management-3">
+<link rel="stylesheet" href="css/registry.css?v=industry-management-1">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -23,17 +23,19 @@
   <symbol id="file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2m12-13h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4m-4 4h4m-4 4h4m-4 4h4"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
 </svg>
 <div class="shell">
   <aside class="sidebar">
     <div class="brand"><img src="assets/registry-mark.svg" width="36" height="36" alt=""><div><strong>Model Registry</strong><small>TAIWAN AI CLOUD</small></div></div>
     <nav class="nav" aria-label="主選單">
-      <h2>MODEL WORKSPACE</h2>
+      <h2>模型工作區</h2>
       <a id="models-nav" href="#models" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>模型管理</a>
-      <h2>ADMINISTRATION</h2>
+      <h2>系統管理</h2>
       <button type="button" data-preview="用戶管理"><svg class="icon" aria-hidden="true"><use href="#user"/></svg>用戶管理</button>
       <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>帳號管理</a>
+      <a id="industries-nav" href="#industries"><svg class="icon" aria-hidden="true"><use href="#building"/></svg>產業管理</a>
     </nav>
     <div class="profile"><span class="tile avatar" aria-hidden="true">MR</span><div><strong>平台管理帳號</strong><br>系統管理員</div></div>
   </aside>
@@ -41,7 +43,10 @@
     <nav class="crumb" aria-label="頁面路徑">
       <span>Model Registry</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon" aria-hidden="true" hidden><use href="#right"/></svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
       <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
+      <span id="system-crumb" hidden>系統管理 <svg class="icon" aria-hidden="true"><use href="#right"/></svg></span>
+      <strong id="industries-crumb" aria-current="page" hidden>產業管理</strong>
       <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
+      <a id="mobile-industries-link" class="mobile-workspace-link" href="#industries" hidden>產業管理</a>
     </nav>
     <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
       <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -105,6 +110,23 @@
           </table>
         </div>
         <footer id="account-count" class="list-count" role="status"></footer>
+      </div>
+    </section>
+    <section id="industry-list" class="workspace list-workspace" aria-labelledby="industries-heading" hidden>
+      <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <h1 id="industries-heading" tabindex="-1">產業管理</h1>
+          <p class="list-description">設定各產業的模型取用規則。</p>
+        </div>
+        <button class="btn primary" id="add-industry" type="button"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增產業</button>
+      </header>
+      <div class="list-card industry-list-card">
+        <div class="table-responsive">
+          <table class="table align-middle model-table industry-table" aria-label="產業清單">
+            <thead><tr><th scope="col">產業別</th><th scope="col">模型取用規則</th><th scope="col">操作</th></tr></thead>
+            <tbody id="industry-rows"></tbody>
+          </table>
+        </div>
       </div>
     </section>
     <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
@@ -427,14 +449,14 @@
     </footer>
   </form>
 </dialog>
-<div id="account-modal" class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
+<div id="account-modal" class="modal admin-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <header class="recipe-editor-header">
         <div><h2 id="account-modal-title"></h2><p id="account-modal-description"></p></div>
         <button class="btn" type="button" data-close-account aria-label="關閉">×</button>
       </header>
-      <form id="account-editor" class="account-modal-form" hidden>
+      <form id="account-editor" class="admin-modal-form" hidden>
         <div class="modal-body recipe-editor-body">
           <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name" class="form-control" placeholder="輸入姓名" required></div>
           <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email" type="email" class="form-control" placeholder="name@example.com" required></div>
@@ -455,7 +477,7 @@
           <button class="btn primary" type="submit">儲存帳號</button>
         </footer>
       </form>
-      <form id="account-confirmation" class="account-modal-form" hidden>
+      <form id="account-confirmation" class="admin-modal-form" hidden>
         <div class="modal-body recipe-editor-body">
           <dl class="withdraw-details">
             <div><dt>姓名</dt><dd id="account-confirm-name"></dd></div>
@@ -471,9 +493,43 @@
     </div>
   </div>
 </div>
+<div id="industry-modal" class="modal admin-modal" role="dialog" aria-modal="true" aria-labelledby="industry-modal-title" hidden>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <header class="recipe-editor-header">
+        <h2 id="industry-modal-title"></h2>
+        <button class="btn" type="button" data-close-industry aria-label="關閉">×</button>
+      </header>
+      <form id="industry-editor" class="admin-modal-form">
+        <div class="modal-body recipe-editor-body">
+          <div class="edit-field">
+            <label for="industry-name">產業名稱</label>
+            <input id="industry-name" name="name" class="form-control" placeholder="輸入產業名稱" required>
+          </div>
+          <fieldset class="industry-rules">
+            <legend>模型取用規則</legend>
+            <label class="industry-rule">
+              <input class="form-check-input" type="radio" name="rule" value="standard" required aria-labelledby="industry-standard-label" aria-describedby="industry-standard-description">
+              <span><strong id="industry-standard-label">依一般取用規則</strong><small id="industry-standard-description">依金鑰資格及版本上架狀態提供模型。</small></span>
+            </label>
+            <label class="industry-rule">
+              <input class="form-check-input" type="radio" name="rule" value="restricted" aria-labelledby="industry-restricted-label" aria-describedby="industry-restricted-description">
+              <span><strong id="industry-restricted-label">限制取用中國來源模型</strong><small id="industry-restricted-description">限制查詢與下載發行國籍為中國的模型，以及取得其 Recipe。</small></span>
+            </label>
+          </fieldset>
+        </div>
+        <footer class="recipe-editor-footer">
+          <button class="btn" type="button" data-close-industry>取消</button>
+          <button class="btn primary" type="submit" disabled>儲存產業</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
 <script src="js/models.js" defer></script>
 <script src="js/create-model.js?v=create-model-1" defer></script>
-<script src="js/accounts.js?v=account-management-3" defer></script>
-<script src="js/registry.js?v=account-management-1" defer></script>
+<script src="js/accounts.js?v=industry-management-1" defer></script>
+<script src="js/industries.js?v=industry-management-1" defer></script>
+<script src="js/registry.js?v=industry-management-1" defer></script>
 </body>
 </html>

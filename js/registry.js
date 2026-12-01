@@ -6,6 +6,7 @@ const typeFilter = document.querySelector('#filter-type');
 const hardwareFilter = document.querySelector('#filter-hardware');
 const countryFilter = document.querySelector('#filter-country');
 const listView = document.querySelector('#model-list');
+const workspaceShell = document.querySelector('.shell');
 const detailView = document.querySelector('#model-detail');
 const versionRows = document.querySelector('#version-rows');
 const modelEditor = document.querySelector('#model-editor');
@@ -186,36 +187,60 @@ function showRoute(moveFocus = false) {
   const isDetail = Boolean(model);
   const isCreate = location.hash === '#models/new';
   const isAccounts = location.hash === '#accounts';
+  const isIndustries = location.hash === '#industries';
+  const isAdmin = isAccounts || isIndustries;
   if (!isAccounts && !accountModal.hidden) closeAccountModal(false);
+  if (!isIndustries && !industryModal.hidden) closeIndustryModal(false);
   if (isCreate && createView.hidden) resetModelCreation();
   createView.hidden = !isCreate;
-  listView.hidden = isDetail || isCreate || isAccounts;
+  listView.hidden = isDetail || isCreate || isAdmin;
   detailView.hidden = !isDetail;
   document.getElementById('account-list').hidden = !isAccounts;
   document.getElementById('accounts-crumb').hidden = !isAccounts;
-  document.getElementById('models-crumb').hidden = isAccounts;
-  if (isAccounts) {
-    document.getElementById('accounts-nav').setAttribute('aria-current', 'page');
-    document.getElementById('models-nav').removeAttribute('aria-current');
-    renderAccounts();
-  } else {
-    document.getElementById('accounts-nav').removeAttribute('aria-current');
-    document.getElementById('models-nav').setAttribute('aria-current', 'page');
+  document.getElementById('industry-list').hidden = !isIndustries;
+  document.getElementById('system-crumb').hidden = !isIndustries;
+  document.getElementById('industries-crumb').hidden = !isIndustries;
+  document.getElementById('models-crumb').hidden = isAdmin;
+  for (const [id, current] of [['accounts-nav', isAccounts], ['industries-nav', isIndustries], ['models-nav', !isAdmin]]) {
+    const link = document.getElementById(id);
+    if (current) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
+  if (isAccounts) renderAccounts();
+  if (isIndustries) renderIndustries();
   const mobileLink = document.getElementById('mobile-workspace-link');
   mobileLink.hidden = isDetail || isCreate;
   mobileLink.href = isAccounts ? '#models' : '#accounts';
   mobileLink.textContent = isAccounts ? '模型管理' : '帳號管理';
+  document.getElementById('mobile-industries-link').hidden = !isAccounts;
   document.querySelector('#detail-crumb').hidden = !isDetail && !isCreate;
   document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail && !isCreate);
   document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
   if (isCreate) setText('detail-crumb', '新增模型');
-  const pageName = isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理';
+  const pageName = isIndustries ? '產業管理' : isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理';
   document.title = pageName + '｜Model Registry';
   if (model) renderDetail(model);
   if (moveFocus) {
-    const heading = isAccounts ? 'accounts-heading' : isCreate ? 'create-heading' : isDetail ? 'detail-name' : 'list-heading';
+    const heading = isIndustries ? 'industries-heading' : isAccounts ? 'accounts-heading'
+      : isCreate ? 'create-heading' : isDetail ? 'detail-name' : 'list-heading';
     document.getElementById(heading).focus();
+  }
+}
+
+function handleAdminModalKeyboard(event, dismiss) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    dismiss();
+  } else if (event.key === 'Tab') {
+    const controls = [...event.currentTarget.querySelectorAll('button, input, select')]
+      .filter(control => !control.disabled && !control.closest('[hidden]'));
+    const first = controls[0];
+    const last = controls.at(-1);
+    const boundary = event.shiftKey ? first : last;
+    if (document.activeElement === boundary) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   }
 }
 

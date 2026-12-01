@@ -7,7 +7,6 @@ const accountRows = document.getElementById('account-rows');
 const addAccountButton = document.getElementById('add-account');
 const accountStatusSection = document.getElementById('account-editor-status');
 const accountEditStatus = document.getElementById('account-edit-status');
-const accountShell = document.querySelector('.shell');
 const currentAccountId = 1;
 const accountRoleLabels = { admin: '系統管理員', member: '使用者' };
 const accounts = [
@@ -63,13 +62,13 @@ function openAccountModal(trigger, account) {
     role.value = account.role;
   }
   accountModal.hidden = false;
-  accountShell.inert = true;
+  workspaceShell.inert = true;
   showAccountEditor(name);
 }
 
 function closeAccountModal(restoreFocus = true) {
   accountModal.hidden = true;
-  accountShell.inert = false;
+  workspaceShell.inert = false;
   if (restoreFocus) accountModalTrigger?.focus();
   activeAccount = undefined;
   accountModalTrigger = undefined;
@@ -124,23 +123,7 @@ accountModal.addEventListener('click', event => {
   if (event.target.closest('[data-close-account]') || !event.target.closest('.modal-content')) dismissAccountModal();
 });
 
-accountModal.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    dismissAccountModal();
-  } else if (event.key === 'Tab') {
-    const controls = [...accountModal.querySelectorAll('button, input, select')].filter(control => !control.disabled && !control.closest('[hidden]'));
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-});
+accountModal.addEventListener('keydown', event => handleAdminModalKeyboard(event, dismissAccountModal));
 
 accountEditor.addEventListener('input', event => {
   if (event.target.matches('input')) event.target.setCustomValidity('');
