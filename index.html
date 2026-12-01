@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=model-version-actions-1">
+<link rel="stylesheet" href="css/registry.css?v=readme-preview-1">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -311,10 +311,7 @@
           </article>
 
           <article class="card" aria-labelledby="model-card-title">
-            <div class="card-title">
-              <h2 id="model-card-title">Model Card</h2>
-              <button id="model-card-source" class="btn" type="button" data-readme>查看原始文件</button>
-            </div>
+            <h2 id="model-card-title">Model Card</h2>
             <div class="usage">
               <div data-edit-read><h3>模型簡介</h3><p id="detail-intro"></p></div>
               <div class="edit-field" data-edit-field hidden><label for="model-overview">模型簡介</label><textarea id="model-overview" name="overview" form="model-editor" class="form-control"></textarea></div>
@@ -326,7 +323,7 @@
               <div id="detail-card-content-block" data-edit-read hidden><h3>Model Card 內容</h3><p id="detail-card-content"></p></div>
               <div id="model-card-attachments" data-edit-read>
                 <h3>Model Card 與附件</h3>
-                <a class="document" href="#readme" data-readme><svg class="icon" aria-hidden="true"><use href="#file"/></svg>README.md</a>
+                <button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true"><use href="#file"/></svg>README.md</button>
               </div>
             </div>
           </article>
@@ -368,7 +365,12 @@
         <p id="files-empty" hidden>此模型尚未提供示意檔案。</p>
         <div id="file-list" class="table-wrap"><table>
           <thead><tr><th scope="col">檔案</th><th scope="col">用途</th></tr></thead>
-          <tbody><tr><td>config.json</td><td>模型設定</td></tr><tr><td>model.safetensors.index.json</td><td>權重分片索引</td></tr><tr><td>tokenizer.json</td><td>Tokenizer</td></tr><tr><td><a href="#readme" data-readme>README.md</a></td><td>Model Card 原始資料</td></tr></tbody>
+          <tbody>
+            <tr><td>config.json</td><td>模型設定</td></tr>
+            <tr><td>model.safetensors.index.json</td><td>權重分片索引</td></tr>
+            <tr><td>tokenizer.json</td><td>Tokenizer</td></tr>
+            <tr><td><button class="btn" type="button" data-readme><svg class="icon" aria-hidden="true"><use href="#file"/></svg>README.md</button></td><td>Model Card 原始資料</td></tr>
+          </tbody>
           <tbody id="created-file-rows" hidden></tbody>
         </table></div>
       </section>
@@ -527,9 +529,9 @@
   </div>
 </div>
 <script src="js/models.js" defer></script>
-<script src="js/create-model.js?v=create-model-1" defer></script>
+<script src="js/create-model.js?v=readme-preview-1" defer></script>
 <script src="js/accounts.js?v=industry-management-1" defer></script>
 <script src="js/industries.js?v=industry-management-1" defer></script>
-<script src="js/registry.js?v=model-version-actions-1" defer></script>
+<script src="js/registry.js?v=readme-preview-1" defer></script>
 </body>
 </html>

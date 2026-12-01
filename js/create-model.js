@@ -311,6 +311,7 @@ createReview.addEventListener('submit', event => {
     ...fields, id: 'created-' + (modelCatalog.length + 1), name, size: modelPackage.size,
     description: fields.overview,
     readme: readme ? parsedPackage.fields.cardContent : null,
+    readmePath: readme?.path,
     files: modelPackage.entries.map(({ path }) => ({
       path,
       use: path === readme?.path ? 'Model Card 原始資料'

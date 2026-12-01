@@ -123,7 +123,7 @@ function renderVersionChoices(model, keepVersion) {
 function renderDetail(model) {
   currentModel = model;
   setModelEditing(false);
-  setText('detail-language', model.language ?? (model.sampleFiles ? '多語言（詳見 Model Card）' : ''));
+  setText('detail-language', model.language ?? (model.sampleFiles ? '多語言' : ''));
   setText('detail-card-content', model.cardContent ?? '');
   document.querySelector('#detail-card-content-block').hidden = !model.cardContent;
   setText('detail-name', model.name);
@@ -147,7 +147,6 @@ function renderDetail(model) {
   document.querySelector('#detail-use').hidden = !model.use;
   document.querySelector('#detail-limitations').hidden = !model.limitations;
   const hasReadme = model.sampleFiles || model.readme != null;
-  document.querySelector('#model-card-source').hidden = !hasReadme;
   document.querySelector('#model-card-attachments').hidden = !hasReadme;
   document.querySelectorAll('[data-technical-spec]').forEach(field => {
     field.hidden = !model.sampleFiles;
@@ -169,9 +168,12 @@ function renderDetail(model) {
   fileList.querySelector('tbody').hidden = !model.sampleFiles;
   const fileRows = document.querySelector('#created-file-rows');
   fileRows.hidden = !model.files?.length;
-  fileRows.innerHTML = (model.files ?? []).map(file =>
-    '<tr><td>' + escapeHtml(file.path) + '</td><td>' + escapeHtml(file.use) + '</td></tr>'
-  ).join('');
+  fileRows.innerHTML = (model.files ?? []).map(file => {
+    const path = escapeHtml(file.path);
+    const fileControl = file.path === model.readmePath
+      ? `<button class="btn" type="button" data-readme>${icon('file')}${path}</button>` : path;
+    return `<tr><td>${fileControl}</td><td>${escapeHtml(file.use)}</td></tr>`;
+  }).join('');
   document.querySelector('#files-empty').hidden = !fileList.hidden;
   document.querySelector('#download-card').hidden = !(hasReadme || (model.files && (model.cardContent || model.overview)));
   renderVersionChoices(model);
@@ -461,11 +463,10 @@ document.querySelectorAll('[data-preview]').forEach(button => {
     showDialog(title, copy);
   });
 });
-document.querySelectorAll('[data-readme]').forEach(link => {
-  link.addEventListener('click', event => {
-    event.preventDefault();
+detailView.addEventListener('click', event => {
+  if (event.target.closest('button[data-readme]')) {
     showDialog('README.md', (currentModel.readme ?? modelCardText()).replace(/^#+ /gm, ''));
-  });
+  }
 });
 document.querySelector('#download-card').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([modelCardText()], { type: 'text/markdown;charset=utf-8' }));

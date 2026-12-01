@@ -484,12 +484,12 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.document {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 15px;
-  font-weight: 700;
+.readme-preview {
+  width: min(100%, 328px);
+}
+
+#model-card-attachments .readme-preview {
+  margin-top: 8px;
 }
 
 .card-title {
