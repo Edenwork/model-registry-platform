@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=typography-1">
+  <link rel="stylesheet" href="css/registry.css?v=model-detail-1">
 </head>
 
 <body>
@@ -643,13 +643,13 @@
                     <use href="#down" />
                   </svg>
                 </span>
-                <span id="status" class="pill state" aria-live="polite">已上架</span>
+                <span id="status" class="pill state" aria-live="polite"><svg class="icon" id="model-status-icon" aria-hidden="true"><use href="#check" /></svg><span id="model-status-label">已上架</span></span>
               </div>
               <div id="detail-meta" class="detail-tags" aria-label="模型標籤"></div>
             </div>
           </div>
           <div class="actions" id="model-actions">
-            <button class="btn" type="button" id="withdraw-version">下架</button>
+            <button class="btn" type="button" id="withdraw-version"><svg class="icon" aria-hidden="true"><use href="#ban" /></svg>下架</button>
             <button class="btn" type="button" id="edit-model"><svg class="icon" aria-hidden="true">
                 <use href="#edit" />
               </svg>編輯模型</button>
@@ -674,8 +674,11 @@
 
         <div id="overview" class="columns" role="tabpanel" aria-labelledby="tab-overview">
           <div class="stack">
-            <article class="card" aria-labelledby="model-info-title">
-              <h2 id="model-info-title">模型資訊</h2>
+            <article class="card model-overview-card" aria-labelledby="model-info-title">
+              <header class="model-overview-header">
+                <span class="tile"><svg class="icon" aria-hidden="true"><use href="#cube" /></svg></span>
+                <h2 id="model-info-title">模型資訊</h2>
+              </header>
               <dl class="specs detail-field-rows">
                 <div data-edit-read>
                   <dt>發行商</dt>
@@ -697,7 +700,7 @@
                 </div>
                 <div data-edit-read>
                   <dt>模型類型</dt>
-                  <dd id="detail-type"></dd>
+                  <dd><span class="pill" id="detail-type"></span></dd>
                 </div>
                 <div class="edit-field" data-edit-field hidden>
                   <dt><label for="model-type">模型類型</label></dt>
@@ -706,11 +709,11 @@
                 </div>
                 <div data-technical-spec hidden>
                   <dt>精度</dt>
-                  <dd id="detail-precision"></dd>
+                  <dd><span class="pill model-spec-value" id="detail-precision"></span></dd>
                 </div>
                 <div data-technical-spec hidden>
                   <dt>量化標示</dt>
-                  <dd id="detail-quantization"></dd>
+                  <dd><span class="pill model-spec-value" id="detail-quantization"></span></dd>
                 </div>
                 <div data-technical-spec hidden>
                   <dt>模型參數量</dt>
@@ -731,8 +734,11 @@
               </dl>
             </article>
 
-            <article class="card" aria-labelledby="model-card-title">
-              <h2 id="model-card-title">Model Card</h2>
+            <article class="card model-overview-card" aria-labelledby="model-card-title">
+              <header class="model-overview-header">
+                <span class="tile"><svg class="icon" aria-hidden="true"><use href="#file" /></svg></span>
+                <h2 id="model-card-title">Model Card</h2>
+              </header>
               <div class="usage">
                 <div data-edit-read>
                   <h3>模型簡介</h3>
@@ -770,18 +776,15 @@
           </div>
 
           <aside class="stack" aria-label="規格與版本、下載">
-            <section class="card specification-card" id="detail-specs" aria-labelledby="specification-title" hidden>
-              <div class="card-title">
-                <div class="start"><span class="tile"><svg class="icon" aria-hidden="true">
-                      <use href="#settings" />
-                    </svg></span>
-                  <h2 id="specification-title">規格與版本</h2>
-                </div>
-              </div>
+            <section class="card model-overview-card" id="detail-specs" aria-labelledby="specification-title" hidden>
+              <header class="model-overview-header">
+                <span class="tile"><svg class="icon" aria-hidden="true"><use href="#settings" /></svg></span>
+                <h2 id="specification-title">規格與版本</h2>
+              </header>
               <dl class="specification-list">
                 <div data-technical-spec hidden>
                   <dt>基礎模型與關係</dt>
-                  <dd>google/gemma-4-31b-it · 量化</dd>
+                  <dd class="model-spec-tags"><code>google/gemma-4-31b-it</code><span class="pill">量化</span></dd>
                 </div>
                 <div data-edit-read>
                   <dt>支援語言</dt>
@@ -797,11 +800,11 @@
                 </div>
                 <div data-technical-spec hidden>
                   <dt>任務與功能標籤</dt>
-                  <dd>文字生成、推理、工具呼叫</dd>
+                  <dd class="model-spec-tags"><span class="pill model-spec-value">文字生成</span><span class="pill model-spec-value">推理</span><span class="pill model-spec-value">工具呼叫</span></dd>
                 </div>
-                <div data-technical-spec hidden>
+                <div class="model-capacity-summary" data-technical-spec hidden>
                   <dt>容量摘要</dt>
-                  <dd><span id="specification-size"></span>　套件容量</dd>
+                  <dd id="specification-size"></dd>
                 </div>
                 <div data-technical-spec hidden>
                   <dt>授權名稱</dt>
@@ -817,14 +820,11 @@
                 </div>
               </dl>
             </section>
-            <section class="card">
-              <div class="card-title">
-                <div class="start"><span class="tile"><svg class="icon" aria-hidden="true">
-                      <use href="#archive" />
-                    </svg></span>
-                  <h2>下載</h2>
-                </div>
-              </div>
+            <section class="card model-overview-card" aria-labelledby="model-download-title">
+              <header class="model-overview-header">
+                <span class="tile"><svg class="icon" aria-hidden="true"><use href="#archive" /></svg></span>
+                <h2 id="model-download-title">下載</h2>
+              </header>
               <div class="size">
                 <div class="d-flex align-items-center justify-content-between gap-2"><span>版本</span><strong
                     id="download-version"></strong></div>
@@ -1167,7 +1167,7 @@
   <script src="js/accounts.js?v=industry-management-1" defer></script>
   <script src="js/industries.js?v=industry-management-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=customer-management-1" defer></script>
+  <script src="js/registry.js?v=model-detail-1" defer></script>
 </body>
 
 </html>

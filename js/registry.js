@@ -82,7 +82,8 @@ function updateVersion() {
   setText('specification-size', currentModel.size ?? '—');
   setText('use-cases', currentModel.use ?? '');
   setText('limitations', currentModel.limitations ?? '');
-  setText('status', version.status);
+  setText('model-status-label', version.status);
+  document.getElementById('model-status-icon').toggleAttribute('hidden', version.status !== '已上架');
   const status = document.querySelector('#status');
   status.classList.toggle('state', version.status === '已上架');
   status.classList.toggle('state-draft', version.status === '編輯中');
