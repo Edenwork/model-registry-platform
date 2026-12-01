@@ -116,7 +116,7 @@ function renderVersionChoices(model, keepVersion) {
     </td>
     <td><span class="pill ${version.status === '編輯中' ? 'state-draft' : version.status === '已上架' ? 'state' : 'state-withdrawn'}">${version.status}</span></td>
     <td>${version.date ?? '—'}</td><td>${version.notes ?? '—'}</td>
-    <td><button class="recipe-link" type="button" data-version="${escapeHtml(version.number)}" aria-label="查看 ${escapeHtml(version.number)}">查看</button></td>
+    <td><button class="btn" type="button" data-version="${escapeHtml(version.number)}" aria-label="查看 ${escapeHtml(version.number)}">查看</button></td>
   </tr>`).join('');
 }
 
