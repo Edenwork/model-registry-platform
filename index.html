@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=readme-preview-1">
+  <link rel="stylesheet" href="css/registry.css?v=customer-management-1">
 </head>
 
 <body>
@@ -106,9 +106,9 @@
             <use href="#layers" />
           </svg>模型管理</a>
         <h2>系統管理</h2>
-        <button type="button" data-preview="用戶管理"><svg class="icon" aria-hidden="true">
+        <a id="customers-nav" href="#customers"><svg class="icon" aria-hidden="true">
             <use href="#user" />
-          </svg>用戶管理</button>
+          </svg>用戶管理</a>
         <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true">
             <use href="#shield" />
           </svg>帳號管理</a>
@@ -129,12 +129,16 @@
           <use href="#right" />
         </svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
         <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
+        <a id="customers-crumb" href="#customers" hidden>用戶管理</a>
+        <svg id="customer-chevron" class="icon" aria-hidden="true" hidden><use href="#right" /></svg>
+        <strong id="customer-crumb" aria-current="page" hidden></strong>
         <span id="system-crumb" hidden>系統管理 <svg class="icon" aria-hidden="true">
             <use href="#right" />
           </svg></span>
         <strong id="industries-crumb" aria-current="page" hidden>產業管理</strong>
         <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
         <a id="mobile-industries-link" class="mobile-workspace-link" href="#industries" hidden>產業管理</a>
+        <a id="mobile-customers-link" class="mobile-workspace-link" href="#customers" hidden>用戶管理</a>
       </nav>
       <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
         <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -185,6 +189,90 @@
           </div>
           <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
         </div>
+      </section>
+      <section id="customer-list" class="workspace list-workspace" aria-labelledby="customers-heading" hidden>
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h1 id="customers-heading" tabindex="-1">用戶管理</h1>
+            <p class="list-description">管理客戶、Registry API KEY 與模型取用資格。</p>
+          </div>
+          <button class="btn primary" id="add-customer" type="button"><svg class="icon" aria-hidden="true"><use href="#plus" /></svg>新增客戶</button>
+        </header>
+        <form id="customer-filters" class="list-card d-flex flex-wrap align-items-center justify-content-between gap-2" role="search" aria-label="搜尋與篩選客戶">
+          <div class="model-search">
+            <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+            <input class="form-control" type="search" id="customer-query" aria-label="搜尋客戶名稱、客戶 ID、聯絡人或信箱" placeholder="搜尋客戶名稱、ID、聯絡人或信箱">
+          </div>
+          <select class="form-select" id="customer-status-filter" aria-label="金鑰狀態">
+            <option value="">全部金鑰狀態</option>
+          </select>
+        </form>
+        <div class="list-card">
+          <div class="table-responsive" role="region" aria-label="客戶清單" tabindex="0">
+            <table class="table align-middle model-table customer-table" aria-label="客戶清單">
+              <thead><tr>
+                <th scope="col">客戶名稱／ID</th><th scope="col">聯絡人／信箱</th><th scope="col">服務期間</th>
+                <th scope="col">金鑰狀態</th><th scope="col">查詢資格</th><th scope="col">下載資格</th><th scope="col">操作</th>
+              </tr></thead>
+              <tbody id="customer-rows"></tbody>
+            </table>
+          </div>
+          <footer class="list-count" id="customer-count" role="status"></footer>
+        </div>
+      </section>
+      <section id="customer-detail" class="workspace customer-detail" aria-labelledby="customer-heading" hidden>
+        <a class="back" href="#customers"><svg class="icon" aria-hidden="true"><use href="#left" /></svg>返回用戶清單</a>
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h1 id="customer-heading" tabindex="-1"></h1>
+            <p class="list-description" id="customer-heading-id"></p>
+          </div>
+          <button class="btn" id="edit-customer" type="button">編輯客戶</button>
+        </header>
+        <section class="card customer-card" aria-labelledby="customer-info-title">
+          <h2 id="customer-info-title">客戶資料</h2>
+          <dl class="customer-fields">
+            <div><dt>客戶 ID</dt><dd id="customer-id"></dd></div>
+            <div><dt>聯絡人</dt><dd id="customer-contact"></dd></div>
+            <div><dt>聯絡信箱</dt><dd id="customer-email"></dd></div>
+            <div><dt>所屬產業別</dt><dd id="customer-industry"></dd></div>
+            <div><dt>模型取用規則</dt><dd id="customer-industry-rule"></dd></div>
+            <div class="customer-field-wide"><dt>業務交付備註</dt><dd id="customer-note"></dd></div>
+          </dl>
+        </section>
+        <section class="card customer-card" aria-labelledby="customer-key-title">
+          <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h2 id="customer-key-title">Registry API KEY</h2>
+              <span class="pill" id="customer-key-status" role="status"></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn primary" type="button" data-customer-key-action="issue">新增金鑰</button>
+              <button class="btn" type="button" data-customer-key-action="extend" hidden>展延</button>
+              <button class="btn" type="button" data-customer-key-action="rotate" hidden>換發</button>
+              <button class="btn" type="button" data-customer-key-action="disable" hidden>停用</button>
+            </div>
+          </header>
+          <p class="customer-notice" id="customer-key-empty">尚未核發金鑰。新增金鑰時可設定試用起始日。</p>
+          <div class="customer-key-data" id="customer-key-data" hidden>
+            <div class="customer-key-copy">
+              <dl><div><dt>固定金鑰識別碼</dt><dd id="customer-key-id"></dd></div></dl>
+              <button class="btn" type="button" data-customer-copy="customer-key-id">複製識別碼</button>
+              <span class="customer-copy-status" id="customer-key-copy-status" role="status"></span>
+            </div>
+            <dl class="customer-fields">
+              <div><dt>目前 API KEY</dt><dd id="customer-key-mask"></dd></div>
+              <div><dt>服務起始日</dt><dd id="customer-key-start"></dd></div>
+              <div><dt>服務到期日</dt><dd id="customer-key-end"></dd></div>
+            </dl>
+            <div class="customer-access">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <strong>API 取用資格</strong><span class="pill" id="customer-query-access"></span><span class="pill" id="customer-download-access"></span>
+              </div>
+              <p id="customer-access-description" hidden></p>
+            </div>
+          </div>
+        </section>
       </section>
       <section id="account-list" class="workspace list-workspace" aria-labelledby="accounts-heading" hidden>
         <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -892,11 +980,62 @@
       </div>
     </div>
   </div>
+  <div id="customer-modal" class="modal admin-modal" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title" aria-describedby="customer-modal-context" hidden>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <header class="recipe-editor-header">
+          <div><h2 id="customer-modal-title"></h2><p id="customer-modal-context"></p></div>
+          <button class="btn" type="button" data-close-customer aria-label="關閉">×</button>
+        </header>
+        <form id="customer-modal-form" class="admin-modal-form">
+          <div class="modal-body recipe-editor-body">
+            <fieldset class="customer-modal-fields" id="customer-edit-fields" hidden disabled>
+              <div class="edit-field"><label for="customer-form-name">客戶名稱</label><input class="form-control" id="customer-form-name" name="name" required placeholder="輸入公司或組織名稱"></div>
+              <div class="edit-field"><label for="customer-form-contact">聯絡人</label><input class="form-control" id="customer-form-contact" name="contact" required></div>
+              <div class="edit-field"><label for="customer-form-email">聯絡信箱</label><input class="form-control" id="customer-form-email" name="email" type="email" required></div>
+              <div class="edit-field"><label for="customer-form-industry">所屬產業別</label><select class="form-select" id="customer-form-industry" name="industryId" required></select></div>
+              <div class="edit-field"><label for="customer-form-note">業務交付備註</label><textarea class="form-control" id="customer-form-note" name="note" rows="3"></textarea></div>
+            </fieldset>
+            <fieldset class="customer-modal-fields" id="customer-date-fields" hidden disabled>
+              <p id="customer-date-intro" class="customer-field-wide"></p>
+              <div class="edit-field"><label id="customer-date-start-label" for="customer-date-start">服務起始日</label><input class="form-control" id="customer-date-start" type="date" required></div>
+              <div class="edit-field"><label for="customer-date-end">服務到期日</label><input class="form-control" id="customer-date-end" type="date" required></div>
+              <p class="customer-notice customer-field-wide" id="customer-date-notice" role="status"></p>
+            </fieldset>
+            <div class="customer-modal-fields" id="customer-confirm-fields" hidden>
+              <dl class="customer-fields customer-field-wide">
+                <div><dt>固定金鑰識別碼</dt><dd id="customer-confirm-id"></dd></div>
+                <div><dt>服務到期日</dt><dd id="customer-confirm-end"></dd></div>
+              </dl>
+              <p class="customer-field-wide" id="customer-confirm-notice"></p>
+            </div>
+            <div class="customer-result" id="customer-result" hidden>
+              <span class="pill" id="customer-result-status"></span>
+              <div class="edit-field"><label for="customer-result-key">完整 API KEY（示意）</label>
+                <div class="customer-result-copy"><input id="customer-result-key" class="form-control" readonly><button class="btn" type="button" data-customer-copy="customer-result-key">複製金鑰</button></div>
+              </div>
+              <div class="edit-field"><label for="customer-result-id">固定金鑰識別碼</label>
+                <div class="customer-result-copy"><input id="customer-result-id" class="form-control" readonly><button class="btn" type="button" data-customer-copy="customer-result-id">複製識別碼</button></div>
+              </div>
+              <dl><div><dt>服務期間</dt><dd id="customer-result-period"></dd></div></dl>
+              <p class="customer-copy-status" id="customer-result-copy-status" role="status"></p>
+              <p class="customer-notice">完整金鑰只會在這裡顯示一次。請先複製，再點選「完成」。</p>
+            </div>
+          </div>
+          <footer class="recipe-editor-footer">
+            <button class="btn" type="button" id="customer-modal-cancel" data-close-customer>取消</button>
+            <button class="btn primary" type="submit" id="customer-modal-submit"></button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  </div>
   <script src="js/models.js" defer></script>
   <script src="js/create-model.js?v=readme-preview-1" defer></script>
   <script src="js/accounts.js?v=industry-management-1" defer></script>
   <script src="js/industries.js?v=industry-management-1" defer></script>
-  <script src="js/registry.js?v=readme-preview-1" defer></script>
+  <script src="js/customers.js?v=customer-management-1" defer></script>
+  <script src="js/registry.js?v=customer-management-1" defer></script>
 </body>
 
 </html>

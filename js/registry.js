@@ -190,9 +190,13 @@ function showRoute(moveFocus = false) {
   const isCreate = location.hash === '#models/new';
   const isAccounts = location.hash === '#accounts';
   const isIndustries = location.hash === '#industries';
-  const isAdmin = isAccounts || isIndustries;
+  const customer = customers.find(item => location.hash === '#customer/' + item.id);
+  const isCustomerList = location.hash === '#customers';
+  const isCustomers = isCustomerList || Boolean(customer);
+  const isAdmin = isAccounts || isIndustries || isCustomers;
   if (!isAccounts && !accountModal.hidden) closeAccountModal(false);
   if (!isIndustries && !industryModal.hidden) closeIndustryModal(false);
+  if (!customerModal.hidden) closeCustomerModal(false);
   if (isCreate && createView.hidden) resetModelCreation();
   createView.hidden = !isCreate;
   listView.hidden = isDetail || isCreate || isAdmin;
@@ -203,27 +207,31 @@ function showRoute(moveFocus = false) {
   document.getElementById('system-crumb').hidden = !isIndustries;
   document.getElementById('industries-crumb').hidden = !isIndustries;
   document.getElementById('models-crumb').hidden = isAdmin;
-  for (const [id, current] of [['accounts-nav', isAccounts], ['industries-nav', isIndustries], ['models-nav', !isAdmin]]) {
+  for (const [id, current] of [['accounts-nav', isAccounts], ['industries-nav', isIndustries], ['customers-nav', isCustomers], ['models-nav', !isAdmin]]) {
     const link = document.getElementById(id);
     if (current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (isAccounts) renderAccounts();
   if (isIndustries) renderIndustries();
+  showCustomerRoute(isCustomerList, customer);
   const mobileLink = document.getElementById('mobile-workspace-link');
-  mobileLink.hidden = isDetail || isCreate;
-  mobileLink.href = isAccounts ? '#models' : '#accounts';
-  mobileLink.textContent = isAccounts ? '模型管理' : '帳號管理';
+  mobileLink.hidden = isDetail || isCreate || Boolean(customer);
+  mobileLink.href = isAccounts || isCustomerList ? '#models' : '#accounts';
+  mobileLink.textContent = isAccounts || isCustomerList ? '模型管理' : '帳號管理';
   document.getElementById('mobile-industries-link').hidden = !isAccounts;
+  document.getElementById('mobile-customers-link').hidden = isDetail || isCreate || isAdmin;
   document.querySelector('#detail-crumb').hidden = !isDetail && !isCreate;
   document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail && !isCreate);
   document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
   if (isCreate) setText('detail-crumb', '新增模型');
-  const pageName = isIndustries ? '產業管理' : isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理';
+  const pageName = customer?.name ?? (isCustomerList ? '用戶管理' : isIndustries ? '產業管理'
+    : isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理');
   document.title = pageName + '｜Model Registry';
   if (model) renderDetail(model);
   if (moveFocus) {
-    const heading = isIndustries ? 'industries-heading' : isAccounts ? 'accounts-heading'
+    const heading = customer ? 'customer-heading' : isCustomerList ? 'customers-heading'
+      : isIndustries ? 'industries-heading' : isAccounts ? 'accounts-heading'
       : isCreate ? 'create-heading' : isDetail ? 'detail-name' : 'list-heading';
     document.getElementById(heading).focus();
   }
@@ -234,7 +242,7 @@ function handleAdminModalKeyboard(event, dismiss) {
     event.preventDefault();
     dismiss();
   } else if (event.key === 'Tab') {
-    const controls = [...event.currentTarget.querySelectorAll('button, input, select')]
+    const controls = [...event.currentTarget.querySelectorAll('button, input, select, textarea')]
       .filter(control => !control.disabled && !control.closest('[hidden]'));
     const first = controls[0];
     const last = controls.at(-1);

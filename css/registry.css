@@ -738,7 +738,7 @@ main {
   color: var(--muted);
 }
 
-:is(#model-filters, #account-filters) :is(.form-control, .form-select) {
+:is(#model-filters, #account-filters, #customer-filters) :is(.form-control, .form-select) {
   min-height: 40px;
   color: var(--text);
   border-color: var(--line);
@@ -746,7 +746,7 @@ main {
   font-size: 13px;
 }
 
-:is(#model-filters, #account-filters) .form-select {
+:is(#model-filters, #account-filters, #customer-filters) .form-select {
   width: auto;
 }
 
@@ -1196,14 +1196,123 @@ main {
   display: none;
 }
 
-#account-filters {
+#account-filters,
+#customer-filters {
   margin: 24px 0 12px;
   padding: 10px 16px;
   overflow: visible;
 }
 
-#accounts-heading {
+#accounts-heading,
+#customers-heading,
+#customer-heading {
   width: fit-content;
+}
+
+.customer-table td:nth-child(3) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-table :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+.customer-table small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.customer-detail,
+.customer-key-data,
+.customer-result {
+  display: grid;
+  gap: 16px;
+}
+
+.customer-detail .back {
+  justify-self: start;
+}
+
+.customer-card {
+  gap: 16px;
+}
+
+.customer-fields,
+.customer-modal-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.customer-modal-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.customer-field-wide,
+#customer-edit-fields > :first-child,
+#customer-edit-fields > :last-child {
+  grid-column: 1 / -1;
+}
+
+.customer-card dl,
+#customer-modal-form dl,
+#customer-modal-form p {
+  margin: 0;
+}
+
+#customer-heading,
+#customer-note {
+  overflow-wrap: anywhere;
+}
+
+#customer-note {
+  white-space: pre-wrap;
+}
+
+.customer-card .customer-notice,
+.customer-notice {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--pale-blue);
+  color: var(--deep-blue);
+}
+
+.customer-key-copy,
+.customer-result-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.customer-result-copy .form-control {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+}
+
+#customer-result-status {
+  justify-self: start;
+}
+
+.customer-access {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.customer-copy-status {
+  color: var(--muted);
+}
+
+.customer-copy-status:empty {
+  position: absolute;
+  height: 0;
+  overflow: hidden;
 }
 
 .account-table td:nth-child(5) {
@@ -1378,12 +1487,24 @@ body:has(.admin-modal:not([hidden])) {
     color: var(--blue);
   }
 
-  .crumb #mobile-industries-link {
+  .crumb :is(#mobile-industries-link, #mobile-customers-link) {
     margin-left: 0;
   }
 
   #system-crumb {
     display: none;
+  }
+
+  .customer-fields,
+  .customer-modal-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #customer-crumb {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .industry-table tr > :first-child {
@@ -1396,7 +1517,7 @@ body:has(.admin-modal:not([hidden])) {
 }
 
 @media (max-width: 360px) {
-  .crumb:has(#mobile-industries-link:not([hidden])) > :first-child {
+  .crumb:has(:is(#mobile-industries-link, #mobile-customers-link):not([hidden])) > :first-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
