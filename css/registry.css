@@ -1236,8 +1236,120 @@ main {
   justify-self: start;
 }
 
+.customer-detail {
+  gap: 24px;
+}
+
+.customer-identity {
+  min-width: 0;
+}
+
+#customer-heading-id,
+#customer-id,
+.customer-key-data code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
 .customer-card {
-  gap: 16px;
+  padding: 0;
+}
+
+.customer-card-header,
+.customer-card-title,
+.customer-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.customer-card-header {
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--sidebar);
+}
+
+.customer-card-title {
+  gap: 12px;
+}
+
+.customer-card-title .tile {
+  width: 32px;
+  height: 32px;
+}
+
+.customer-card-title h2 {
+  font-size: 16px;
+}
+
+.customer-card-body {
+  padding: 20px 24px;
+}
+
+.customer-detail .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.customer-detail .pill .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.customer-key-actions .btn,
+.customer-key-copy .btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.customer-key-actions .icon,
+.customer-key-copy .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.customer-key-actions .customer-key-disable {
+  color: #8a312b;
+}
+
+.customer-key-copy .btn {
+  color: var(--deep-blue);
+}
+
+.customer-key-data {
+  gap: 20px;
+}
+
+.customer-key-data code {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sidebar);
+  color: var(--text);
+}
+
+.customer-key-copy code {
+  padding-block: 7px;
+}
+
+.customer-key-meta {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+#customer-contact,
+#customer-key-start,
+#customer-key-end {
+  font-weight: 650;
 }
 
 .customer-fields,
@@ -1257,6 +1369,60 @@ main {
   grid-column: 1 / -1;
 }
 
+.detail-field-rows {
+  --field-column-gap: 12px;
+  gap: 24px var(--field-column-gap);
+}
+
+.customer-fields.detail-field-rows {
+  --field-column-gap: 16px;
+}
+
+.detail-field-rows dt {
+  font-weight: 600;
+}
+
+.detail-field-rows dd {
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.detail-field-rows > div {
+  position: relative;
+}
+
+.detail-field-rows > div::before {
+  position: absolute;
+  inset-block-start: -12px;
+  inset-inline-start: 0;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+
+@media (min-width: 701px) {
+  .specs.detail-field-rows > :nth-child(3n+4 of :not([hidden], .edit-hidden))::before,
+  .customer-fields.detail-field-rows > :nth-child(4)::before {
+    content: "";
+    width: calc(300% + 2 * var(--field-column-gap));
+  }
+
+  .customer-fields.detail-field-rows > :last-child::before {
+    content: "";
+  }
+}
+
+@media (max-width: 700px) {
+  .specs.detail-field-rows > :nth-child(2n+3 of :not([hidden], .edit-hidden))::before {
+    content: "";
+    width: calc(200% + var(--field-column-gap));
+  }
+
+  .customer-fields.detail-field-rows > div + div::before {
+    content: "";
+  }
+}
+
 .customer-card dl,
 #customer-modal-form dl,
 #customer-modal-form p {
@@ -1270,6 +1436,7 @@ main {
 
 #customer-note {
   white-space: pre-wrap;
+  color: var(--muted);
 }
 
 .customer-card .customer-notice,
@@ -1303,6 +1470,11 @@ main {
   gap: 8px;
   border-top: 1px solid var(--line);
   padding-top: 16px;
+}
+
+.customer-access :is(strong, p) {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .customer-copy-status {
@@ -1498,6 +1670,11 @@ body:has(.admin-modal:not([hidden])) {
   .customer-fields,
   .customer-modal-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .customer-card-header,
+  .customer-card-body {
+    padding-inline: 16px;
   }
 
   #customer-crumb {

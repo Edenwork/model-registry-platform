@@ -85,10 +85,11 @@ function canUseCustomerAction(customer, action) {
   return Boolean(customer.key && (action === 'extend' || action === 'rotate'));
 }
 
-function setCustomerPill(id, label, style) {
+function setCustomerPill(id, label, style, iconName) {
   const pill = document.getElementById(id);
   pill.className = style ? 'pill ' + style : 'pill';
-  pill.textContent = label;
+  pill.innerHTML = iconName ? icon(iconName) : '';
+  pill.append(label);
 }
 
 function renderCustomers() {
@@ -123,11 +124,13 @@ function renderCustomer(customer) {
   for (const [id, value] of Object.entries({
     'customer-heading': customer.name, 'customer-heading-id': customer.id, 'customer-crumb': customer.name,
     'customer-id': customer.id, 'customer-contact': customer.contact, 'customer-email': customer.email,
-    'customer-note': customer.note || '—', 'customer-industry': industry?.name ?? '—',
-    'customer-industry-rule': industryRule, 'customer-key-copy-status': ''
+    'customer-note': customer.note || '—', 'customer-key-copy-status': ''
   })) setText(id, value);
-
-  setCustomerPill('customer-key-status', label, style);
+  document.getElementById('customer-email').href = 'mailto:' + encodeURIComponent(customer.email).replace('%40', '@');
+  const restricted = industry?.rule === 'restricted';
+  setCustomerPill('customer-industry', industry?.name ?? '—');
+  setCustomerPill('customer-industry-rule', industryRule, restricted ? 'pending' : '', restricted ? 'shield' : undefined);
+  setCustomerPill('customer-key-status', label, style, state === 'active' ? 'check' : undefined);
   customerKeyActions.forEach(button => { button.hidden = !canUseCustomerAction(customer, button.dataset.customerKeyAction); });
   document.getElementById('customer-key-empty').hidden = Boolean(key);
   document.getElementById('customer-key-data').hidden = !key;
@@ -137,8 +140,10 @@ function renderCustomer(customer) {
   setText('customer-key-mask', '•••• •••• •••• ' + key.tail);
   setText('customer-key-start', formatCustomerDate(key.start));
   setText('customer-key-end', formatCustomerDate(key.end));
-  setCustomerPill('customer-query-access', query, state === 'active' || state === 'expired' ? 'state' : 'state-withdrawn');
-  setCustomerPill('customer-download-access', download, state === 'active' ? 'state' : 'state-withdrawn');
+  const canQuery = state === 'active' || state === 'expired';
+  setCustomerPill('customer-query-access', query, canQuery ? 'state' : 'state-withdrawn', canQuery ? 'check' : undefined);
+  setCustomerPill('customer-download-access', download, state === 'active' ? 'state' : 'state-withdrawn',
+    state === 'active' ? 'check' : undefined);
   const accessDescription = {
     scheduled: '服務將於起始日開通，屆時可查詢與下載。',
     active: '查詢與下載仍依所屬產業及模型取用規則。',
