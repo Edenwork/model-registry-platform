@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=account-management-1">
+<link rel="stylesheet" href="css/registry.css?v=account-management-3">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -443,6 +443,12 @@
               <option value="member">使用者</option><option value="admin">系統管理員</option>
             </select>
           </div>
+          <div class="edit-field account-editor-status" id="account-editor-status" hidden>
+            <label for="account-edit-status">帳號狀態</label>
+            <select class="form-select" id="account-edit-status">
+              <option value="enabled">啟用</option><option value="disabled">停用</option>
+            </select>
+          </div>
         </div>
         <footer class="recipe-editor-footer">
           <button class="btn" type="button" data-close-account>取消</button>
@@ -467,7 +473,7 @@
 </div>
 <script src="js/models.js" defer></script>
 <script src="js/create-model.js?v=create-model-1" defer></script>
-<script src="js/accounts.js?v=account-management-1" defer></script>
+<script src="js/accounts.js?v=account-management-3" defer></script>
 <script src="js/registry.js?v=account-management-1" defer></script>
 </body>
 </html>

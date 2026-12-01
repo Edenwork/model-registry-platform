@@ -1236,11 +1236,6 @@ main {
   overflow-wrap: anywhere;
 }
 
-.account-row-actions {
-  display: flex;
-  gap: 8px;
-}
-
 .account-modal.modal {
   display: block;
   background: #0d1b305c;
@@ -1285,8 +1280,14 @@ main {
   flex-shrink: 0;
 }
 
-#account-role {
+#account-role,
+#account-edit-status {
   max-width: 320px;
+}
+
+.account-editor-status {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
 }
 
 #account-confirmation .withdraw-details {
