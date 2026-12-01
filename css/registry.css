@@ -362,6 +362,8 @@ h1 {
 
 .btn:hover {
   background: #f3f7fb;
+  border-color: var(--line);
+  text-decoration: none;
 }
 
 .btn.primary {
@@ -812,6 +814,7 @@ main {
 .model-name:hover,
 .model-name:focus-visible {
   color: var(--blue);
+  text-decoration: none;
 }
 
 .model-name .tile {
@@ -847,13 +850,6 @@ main {
 
 .model-table .hardware-tags .pill {
   font-size: inherit;
-}
-
-.model-action {
-  min-height: 32px;
-  width: 32px;
-  padding: 4px;
-  color: var(--muted);
 }
 
 .list-count {

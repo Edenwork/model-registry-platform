@@ -64,7 +64,7 @@ function renderList() {
       <td>${escapeHtml(model.publisher)}</td><td>${escapeHtml(model.type)}</td>
       <td><span class="version-label">${escapeHtml(latest.number)}</span><span class="version-count">${model.versions.length} 個版本</span></td>
       <td><div class="hardware-tags">${hardware}</div></td><td>${escapeHtml(model.country)}</td>
-      <td><a class="btn model-action" href="${target}" aria-label="查看 ${escapeHtml(model.name)}">查看</a></td>
+      <td><a class="btn" href="${target}" aria-label="查看 ${escapeHtml(model.name)}">查看</a></td>
     </tr>`;
   }).join('') || '<tr><td class="list-empty" colspan="7">查無符合條件的模型</td></tr>';
   setText('model-count', '共 ' + results.length + ' 筆模型');
