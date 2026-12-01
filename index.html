@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型管理｜Model Registry</title>
 <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/registry.css?v=create-model-1">
+<link rel="stylesheet" href="css/registry.css?v=account-management-1">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,13 +33,15 @@
       <a id="models-nav" href="#models" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>模型管理</a>
       <h2>ADMINISTRATION</h2>
       <button type="button" data-preview="用戶管理"><svg class="icon" aria-hidden="true"><use href="#user"/></svg>用戶管理</button>
-      <button type="button" data-preview="帳號管理"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>帳號管理</button>
+      <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>帳號管理</a>
     </nav>
     <div class="profile"><span class="tile avatar" aria-hidden="true">MR</span><div><strong>平台管理帳號</strong><br>系統管理員</div></div>
   </aside>
   <main>
     <nav class="crumb" aria-label="頁面路徑">
       <span>Model Registry</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg><a id="models-crumb" href="#models" aria-current="page">模型管理</a><svg id="detail-chevron" class="icon" aria-hidden="true" hidden><use href="#right"/></svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
+      <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
+      <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
     </nav>
     <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
       <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -71,6 +73,38 @@
           </table>
         </div>
         <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
+      </div>
+    </section>
+    <section id="account-list" class="workspace list-workspace" aria-labelledby="accounts-heading" hidden>
+      <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <h1 id="accounts-heading" tabindex="-1">帳號管理</h1>
+          <p class="list-description">管理可登入 Model Registry 的內部人員。</p>
+        </div>
+        <button class="btn primary" id="add-account" type="button"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>新增帳號</button>
+      </header>
+      <form id="account-filters" class="list-card d-flex flex-wrap align-items-center justify-content-between gap-2" role="search" aria-label="搜尋與篩選帳號">
+        <div class="model-search">
+          <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+          <input class="form-control" type="search" id="account-query" aria-label="搜尋姓名或登入帳號" placeholder="搜尋姓名或登入帳號">
+        </div>
+        <select class="form-select" id="account-status-filter" aria-label="啟用狀態">
+          <option value="">全部啟用狀態</option>
+          <option value="enabled">啟用</option>
+          <option value="disabled">停用</option>
+        </select>
+      </form>
+      <div class="list-card">
+        <div class="table-responsive" role="region" aria-label="帳號清單" tabindex="0">
+          <table class="table align-middle model-table account-table" aria-label="帳號清單">
+            <thead><tr>
+              <th scope="col">姓名</th><th scope="col">登入帳號</th><th scope="col">身分</th>
+              <th scope="col">狀態</th><th scope="col">最近登入</th><th scope="col">操作</th>
+            </tr></thead>
+            <tbody id="account-rows"></tbody>
+          </table>
+        </div>
+        <footer id="account-count" class="list-count" role="status"></footer>
       </div>
     </section>
     <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
@@ -393,8 +427,47 @@
     </footer>
   </form>
 </dialog>
+<div id="account-modal" class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <header class="recipe-editor-header">
+        <div><h2 id="account-modal-title"></h2><p id="account-modal-description"></p></div>
+        <button class="btn" type="button" data-close-account aria-label="關閉">×</button>
+      </header>
+      <form id="account-editor" class="account-modal-form" hidden>
+        <div class="modal-body recipe-editor-body">
+          <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name" class="form-control" placeholder="輸入姓名" required></div>
+          <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email" type="email" class="form-control" placeholder="name@example.com" required></div>
+          <div class="edit-field"><label for="account-role">身分</label>
+            <select id="account-role" name="role" class="form-select">
+              <option value="member">使用者</option><option value="admin">系統管理員</option>
+            </select>
+          </div>
+        </div>
+        <footer class="recipe-editor-footer">
+          <button class="btn" type="button" data-close-account>取消</button>
+          <button class="btn primary" type="submit">儲存帳號</button>
+        </footer>
+      </form>
+      <form id="account-confirmation" class="account-modal-form" hidden>
+        <div class="modal-body recipe-editor-body">
+          <dl class="withdraw-details">
+            <div><dt>姓名</dt><dd id="account-confirm-name"></dd></div>
+            <div><dt>登入帳號</dt><dd id="account-confirm-email"></dd></div>
+          </dl>
+          <p id="account-confirm-message" class="withdraw-warning"></p>
+        </div>
+        <footer class="recipe-editor-footer">
+          <button class="btn" type="button" data-close-account>取消</button>
+          <button class="btn" id="account-confirm-submit" type="submit"></button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
 <script src="js/models.js" defer></script>
 <script src="js/create-model.js?v=create-model-1" defer></script>
-<script src="js/registry.js?v=create-model-1" defer></script>
+<script src="js/accounts.js?v=account-management-1" defer></script>
+<script src="js/registry.js?v=account-management-1" defer></script>
 </body>
 </html>

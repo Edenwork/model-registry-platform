@@ -185,17 +185,38 @@ function showRoute(moveFocus = false) {
   const model = modelCatalog.find(item => location.hash === '#model/' + item.id);
   const isDetail = Boolean(model);
   const isCreate = location.hash === '#models/new';
+  const isAccounts = location.hash === '#accounts';
+  if (!isAccounts && !accountModal.hidden) closeAccountModal(false);
   if (isCreate && createView.hidden) resetModelCreation();
   createView.hidden = !isCreate;
-  listView.hidden = isDetail || isCreate;
+  listView.hidden = isDetail || isCreate || isAccounts;
   detailView.hidden = !isDetail;
+  document.getElementById('account-list').hidden = !isAccounts;
+  document.getElementById('accounts-crumb').hidden = !isAccounts;
+  document.getElementById('models-crumb').hidden = isAccounts;
+  if (isAccounts) {
+    document.getElementById('accounts-nav').setAttribute('aria-current', 'page');
+    document.getElementById('models-nav').removeAttribute('aria-current');
+    renderAccounts();
+  } else {
+    document.getElementById('accounts-nav').removeAttribute('aria-current');
+    document.getElementById('models-nav').setAttribute('aria-current', 'page');
+  }
+  const mobileLink = document.getElementById('mobile-workspace-link');
+  mobileLink.hidden = isDetail || isCreate;
+  mobileLink.href = isAccounts ? '#models' : '#accounts';
+  mobileLink.textContent = isAccounts ? '模型管理' : '帳號管理';
   document.querySelector('#detail-crumb').hidden = !isDetail && !isCreate;
   document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail && !isCreate);
   document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
   if (isCreate) setText('detail-crumb', '新增模型');
-  document.title = (model?.name ?? (isCreate ? '新增模型' : '模型管理')) + '｜Model Registry';
+  const pageName = isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理';
+  document.title = pageName + '｜Model Registry';
   if (model) renderDetail(model);
-  if (moveFocus) document.getElementById(isDetail ? 'detail-name' : isCreate ? 'create-heading' : 'list-heading').focus();
+  if (moveFocus) {
+    const heading = isAccounts ? 'accounts-heading' : isCreate ? 'create-heading' : isDetail ? 'detail-name' : 'list-heading';
+    document.getElementById(heading).focus();
+  }
 }
 
 function activateTab(id, moveFocus = false) {
