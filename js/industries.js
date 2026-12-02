@@ -14,15 +14,25 @@ const industryRuleLabels = {
   standard: document.getElementById('industry-standard-label').textContent,
   restricted: document.getElementById('industry-restricted-label').textContent
 };
+const chinaPublisherCountries = new Set(['中國', '中国', '中華人民共和國', '中华人民共和国', 'china', 'cn', 'chn', 'prc']);
 let editingIndustry;
 let industryTrigger;
 
 function renderIndustries() {
+  const publishedModels = modelCatalog.filter(model => model.versions.some(version => version.status === '已上架'));
   industryRows.innerHTML = industries.map(industry => {
     const name = escapeHtml(industry.name);
+    const restricted = industry.rule === 'restricted';
+    const availableModels = restricted
+      ? publishedModels.filter(model => !chinaPublisherCountries.has(model.country.trim().toLowerCase()))
+      : publishedModels;
+    const modelLinks = availableModels.map(model =>
+      `<li><a class="pill" href="#model/${escapeHtml(model.id)}">${escapeHtml(model.name)}</a></li>`
+    ).join('');
     return `<tr data-industry-id="${industry.id}">
       <th scope="row">${name}</th>
-      <td><span class="pill ${industry.rule === 'restricted' ? 'pending' : ''}">${industryRuleLabels[industry.rule]}</span></td>
+      <td><span class="pill ${restricted ? 'pending' : ''}">${industryRuleLabels[industry.rule]}</span></td>
+      <td>${modelLinks ? `<ul class="industry-models">${modelLinks}</ul>` : '<span class="industry-model-empty">目前無可取用模型</span>'}</td>
       <td><button class="btn" type="button" data-industry-edit aria-label="編輯 ${name}">編輯</button></td>
     </tr>`;
   }).join('');

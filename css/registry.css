@@ -1740,7 +1740,7 @@ body:has(.admin-modal:not([hidden])) {
 }
 
 .industry-table {
-  min-width: 0;
+  min-width: 640px;
 }
 
 .industry-table th[scope="row"] {
@@ -1750,6 +1750,25 @@ body:has(.admin-modal:not([hidden])) {
 .industry-table .pill {
   display: inline-block;
   white-space: normal;
+}
+
+.industry-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.industry-models a:hover {
+  background: var(--nav-active);
+  text-decoration: none;
+}
+
+.industry-model-empty {
+  color: var(--muted);
 }
 
 .industry-rules {
