@@ -130,7 +130,7 @@
         <h2>系統管理</h2>
         <a id="customers-nav" href="#customers"><svg class="icon" aria-hidden="true">
             <use href="#user" />
-          </svg>用戶管理</a>
+          </svg>客戶管理</a>
         <a id="accounts-nav" href="#accounts"><svg class="icon" aria-hidden="true">
             <use href="#shield" />
           </svg>帳號管理</a>
@@ -160,7 +160,7 @@
           <use href="#right" />
         </svg><strong id="detail-crumb" aria-current="page" hidden>模型詳情</strong>
         <strong id="accounts-crumb" aria-current="page" hidden>帳號管理</strong>
-        <a id="customers-crumb" href="#customers" hidden>用戶管理</a>
+        <a id="customers-crumb" href="#customers" hidden>客戶管理</a>
         <svg id="customer-chevron" class="icon" aria-hidden="true" hidden>
           <use href="#right" />
         </svg>
@@ -171,7 +171,7 @@
         <strong id="industries-crumb" aria-current="page" hidden>產業管理</strong>
         <a id="mobile-workspace-link" class="mobile-workspace-link" href="#accounts">帳號管理</a>
         <a id="mobile-industries-link" class="mobile-workspace-link" href="#industries" hidden>產業管理</a>
-        <a id="mobile-customers-link" class="mobile-workspace-link" href="#customers" hidden>用戶管理</a>
+        <a id="mobile-customers-link" class="mobile-workspace-link" href="#customers" hidden>客戶管理</a>
       </nav>
       <section id="model-list" class="workspace list-workspace" aria-labelledby="list-heading">
         <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -233,7 +233,7 @@
       <section id="customer-list" class="workspace list-workspace" aria-labelledby="customers-heading" hidden>
         <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <h1 id="customers-heading" tabindex="-1">用戶管理</h1>
+            <h1 id="customers-heading" tabindex="-1">客戶管理</h1>
             <p class="list-description">管理客戶、Registry API KEY 與模型取用資格。</p>
           </div>
           <button class="btn primary" id="add-customer" type="button"><svg class="icon" aria-hidden="true">
@@ -283,7 +283,7 @@
       <section id="customer-detail" class="workspace customer-detail" aria-labelledby="customer-heading" hidden>
         <a class="back" href="#customers"><svg class="icon" aria-hidden="true">
             <use href="#left" />
-          </svg>返回用戶清單</a>
+          </svg>返回客戶清單</a>
         <header class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div class="identity customer-identity">
             <!-- <span class="tile">
@@ -330,6 +330,10 @@
               <div>
                 <dt>模型取用規則</dt>
                 <dd><span class="pill" id="customer-industry-rule"></span></dd>
+              </div>
+              <div>
+                <dt>專案名稱</dt>
+                <dd id="customer-project"></dd>
               </div>
               <div class="customer-field-wide">
                 <dt>業務交付備註</dt>
@@ -1200,6 +1204,8 @@
                   id="customer-form-email" name="email" type="email" required></div>
               <div class="edit-field"><label for="customer-form-industry">所屬產業別</label><select class="form-select"
                   id="customer-form-industry" name="industryId" required></select></div>
+              <div class="edit-field"><label for="customer-form-project">專案名稱</label><input class="form-control"
+                  id="customer-form-project" name="projectName" placeholder="輸入專案名稱"></div>
               <div class="edit-field"><label for="customer-form-note">業務交付備註</label><textarea class="form-control"
                   id="customer-form-note" name="note" rows="3"></textarea></div>
             </fieldset>
@@ -1258,8 +1264,8 @@
   <script src="js/create-model.js?v=list-pagination-1" defer></script>
   <script src="js/accounts.js?v=list-pagination-1" defer></script>
   <script src="js/industries.js?v=list-pagination-1" defer></script>
-  <script src="js/customers.js?v=list-pagination-1" defer></script>
-  <script src="js/registry.js?v=right-drawer-1" defer></script>
+  <script src="js/customers.js?v=customer-project-1" defer></script>
+  <script src="js/registry.js?v=customer-project-1" defer></script>
 </body>
 
 </html>

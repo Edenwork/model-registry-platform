@@ -124,7 +124,7 @@ function renderCustomer(customer) {
   for (const [id, value] of Object.entries({
     'customer-heading': customer.name, 'customer-heading-id': customer.id, 'customer-crumb': customer.name,
     'customer-id': customer.id, 'customer-contact': customer.contact, 'customer-email': customer.email,
-    'customer-note': customer.note || '—', 'customer-key-copy-status': ''
+    'customer-project': customer.projectName || '—', 'customer-note': customer.note || '—', 'customer-key-copy-status': ''
   })) setText(id, value);
   document.getElementById('customer-email').href = 'mailto:' + encodeURIComponent(customer.email).replace('%40', '@');
   const restricted = industry?.rule === 'restricted';
@@ -219,7 +219,9 @@ function openCustomerModal(trigger, mode) {
   if (mode === 'add' || mode === 'edit') {
     customerIndustrySelect.replaceChildren(new Option('選擇產業別', ''), ...industries.map(item => new Option(item.name, item.id)));
     if (mode === 'edit') {
-      for (const name of ['name', 'contact', 'email', 'industryId', 'note']) customerForm.elements[name].value = activeCustomer[name];
+      for (const name of ['name', 'contact', 'email', 'industryId', 'projectName', 'note']) {
+        customerForm.elements[name].value = activeCustomer[name] ?? '';
+      }
     }
     focus = customerForm.elements.name;
   } else if (mode === 'issue' || mode === 'extend') {

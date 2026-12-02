@@ -256,7 +256,7 @@ function showRoute(moveFocus = false) {
   document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
   const createTitle = isUpdate ? '更新版本' : '新增模型';
   if (isCreate) setText('detail-crumb', createTitle);
-  const pageName = customer?.name ?? (isCustomerList ? '用戶管理' : isIndustries ? '產業管理'
+  const pageName = customer?.name ?? (isCustomerList ? '客戶管理' : isIndustries ? '產業管理'
     : isAccounts ? '帳號管理' : isCreate ? createTitle : model?.name ?? '模型管理');
   document.title = pageName + '｜Model Registry';
   if (model) renderDetail(model, routeVersion);
