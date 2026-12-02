@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=model-industry-edit-1">
+  <link rel="stylesheet" href="css/registry.css?v=model-version-update-1">
 </head>
 
 <body>
@@ -464,9 +464,9 @@
       </section>
       <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
         <header class="create-header">
-          <a class="back" href="#models"><svg class="icon" aria-hidden="true">
+          <a class="back" id="create-return" href="#models"><svg class="icon" aria-hidden="true">
               <use href="#left" />
-            </svg>返回列表</a>
+            </svg><span id="create-return-label">返回列表</span></a>
           <h1 id="create-heading" tabindex="-1">新增模型</h1>
           <p id="create-context" hidden></p>
         </header>
@@ -482,12 +482,20 @@
             <div class="create-fields create-fields-two">
               <div class="edit-field"><label for="create-name">模型名稱</label><input id="create-name" name="modelName"
                   class="form-control" placeholder="輸入模型名稱" required></div>
-              <div class="edit-field"><label for="create-version">初始版本號</label><input id="create-version" name="version"
-                  class="form-control" value="v1.0" required></div>
+              <div class="edit-field" data-update-version hidden><label for="create-current-version">目前查看的版本</label>
+                <input id="create-current-version" class="form-control" readonly>
+              </div>
+              <div class="edit-field"><label id="create-version-label" for="create-version">初始版本號</label>
+                <input id="create-version" name="version" class="form-control" value="v1.0" required>
+                <small id="create-version-help" data-update-version hidden>同一模型的版本號須唯一。</small>
+              </div>
+              <div class="edit-field create-version-notes" data-update-version hidden><label for="create-version-notes">更新說明</label>
+                <textarea id="create-version-notes" name="notes" class="form-control" rows="3" placeholder="輸入更新說明"></textarea>
+              </div>
             </div>
-            <p>確認上傳後，系統會同時建立模型和初始版本。</p>
+            <p id="create-basic-help">確認上傳後，系統會同時建立模型和初始版本。</p>
           </section>
-          <footer class="create-actions"><a class="btn" href="#models">取消</a><button class="btn primary"
+          <footer class="create-actions"><a class="btn" id="create-cancel" href="#models">取消</a><button class="btn primary"
               type="submit">下一步</button></footer>
         </form>
 
@@ -629,7 +637,7 @@
             <h2 id="create-success-title" tabindex="-1">模型與初始版本已建立</h2>
             <p id="create-success-context"></p>
             <span class="pill state-draft">編輯中</span>
-            <p>可前往模型詳情查看資料與初始版本。</p>
+            <p id="create-success-help">可前往模型詳情查看資料與初始版本。</p>
             <div class="create-inline-actions"><a class="btn primary" id="create-open-version"
                 href="#models">查看模型版本</a><a class="btn" href="#models">返回模型清單</a></div>
           </div>
@@ -666,7 +674,7 @@
             <button class="btn" type="button" id="edit-model"><svg class="icon" aria-hidden="true">
                 <use href="#edit" />
               </svg>編輯模型</button>
-            <button class="btn primary" type="button" data-preview="更新版本">更新版本</button>
+            <a class="btn primary" id="update-model-version" href="#models">更新版本</a>
           </div>
           <form id="model-editor" class="actions" hidden>
             <button class="btn" type="button" id="cancel-model-edit">取消</button>
@@ -1212,11 +1220,11 @@
     </div>
   </div>
   <script src="js/models.js" defer></script>
-  <script src="js/create-model.js?v=readme-preview-1" defer></script>
+  <script src="js/create-model.js?v=model-version-update-1" defer></script>
   <script src="js/accounts.js?v=industry-management-1" defer></script>
   <script src="js/industries.js?v=model-industry-edit-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=model-industry-edit-1" defer></script>
+  <script src="js/registry.js?v=model-version-update-1" defer></script>
 </body>
 
 </html>

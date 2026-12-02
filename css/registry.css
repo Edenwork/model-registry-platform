@@ -1170,6 +1170,21 @@ main {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.create-version-notes {
+  grid-column: 1 / -1;
+}
+
+#create-basic .form-control[readonly] {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+#create-version-help {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
 .create-actions {
   display: flex;
   justify-content: flex-end;

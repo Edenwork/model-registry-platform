@@ -76,6 +76,14 @@ function selectedVersion() {
   return currentModel.versions.find(version => version.number === versionPicker.value);
 }
 
+function modelVersionHash(model, version, action = 'version') {
+  return '#model/' + model.id + '/' + action + '/' + encodeURIComponent(version.number);
+}
+
+function modelVersionData(model, version) {
+  return version?.metadata ? { ...model, sampleFiles: false, ...version.metadata } : model;
+}
+
 function renderModelTags(id, labels, emptyText = '') {
   const tags = document.getElementById(id);
   tags.replaceChildren(...labels.map(label => {
@@ -89,14 +97,17 @@ function renderModelTags(id, labels, emptyText = '') {
 
 function updateVersion() {
   const version = selectedVersion();
+  const metadata = modelVersionData(currentModel, version);
+  renderVersionMetadata(metadata);
+  document.getElementById('update-model-version').href = modelVersionHash(currentModel, version, 'update');
   const availableIndustries = industries.filter(industry => industryCanAccessModel(industry, currentModel));
   renderModelTags('detail-industry-tags', availableIndustries.map(industry => industry.name), '目前無可取用產業');
-  setText('context', currentModel.context ?? '—');
+  setText('context', metadata.context || '—');
   setText('download-version', version.number);
-  setText('size', currentModel.size ?? '—');
-  setText('specification-size', currentModel.size ?? '—');
-  setText('use-cases', currentModel.use ?? '');
-  setText('limitations', currentModel.limitations ?? '');
+  setText('size', metadata.size ?? '—');
+  setText('specification-size', metadata.size ?? '—');
+  setText('use-cases', metadata.use ?? '');
+  setText('limitations', metadata.limitations ?? '');
   setText('model-status-label', version.status);
   document.getElementById('model-status-icon').toggleAttribute('hidden', version.status !== '已上架');
   const status = document.querySelector('#status');
@@ -131,19 +142,15 @@ function renderVersionChoices(model, keepVersion) {
       <span class="pill" data-current-version hidden>目前查看</span>
     </td>
     <td><span class="pill ${version.status === '編輯中' ? 'state-draft' : version.status === '已上架' ? 'state' : 'state-withdrawn'}">${version.status}</span></td>
-    <td>${version.date ?? '—'}</td><td>${version.notes ?? '—'}</td>
+    <td>${escapeHtml(version.date ?? '—')}</td><td>${escapeHtml(version.notes || '—')}</td>
     <td><button class="btn" type="button" data-version="${escapeHtml(version.number)}" aria-label="查看 ${escapeHtml(version.number)}">查看</button></td>
   </tr>`).join('');
 }
 
-function renderDetail(model) {
-  currentModel = model;
-  setModelEditing(false);
+function renderVersionMetadata(model) {
   setText('detail-language', model.language ?? (model.sampleFiles ? '多語言' : ''));
   setText('detail-card-content', model.cardContent ?? '');
   document.querySelector('#detail-card-content-block').hidden = !model.cardContent;
-  setText('detail-name', model.name);
-  setText('detail-crumb', model.name);
   renderModelTags('detail-meta', [model.precision, model.quantization, model.type].filter(Boolean));
   setText('detail-publisher', model.publisher);
   setText('detail-country', model.country);
@@ -171,7 +178,7 @@ function renderDetail(model) {
       document.getElementById(id).closest('[data-technical-spec]').hidden = !value;
     }
   }
-  document.querySelector('#detail-specs').hidden = !model.sampleFiles && !model.language;
+  document.querySelector('#detail-specs').hidden = modelEditor.hidden && !model.sampleFiles && !model.language;
   const fileList = document.querySelector('#file-list');
   fileList.hidden = !model.sampleFiles && !model.files?.length;
   fileList.querySelector('tbody').hidden = !model.sampleFiles;
@@ -185,7 +192,14 @@ function renderDetail(model) {
   }).join('');
   document.querySelector('#files-empty').hidden = !fileList.hidden;
   document.querySelector('#download-card').hidden = !(hasReadme || (model.files && (model.cardContent || model.overview)));
-  renderVersionChoices(model);
+}
+
+function renderDetail(model, version) {
+  currentModel = model;
+  setModelEditing(false);
+  setText('detail-name', model.name);
+  setText('detail-crumb', model.name);
+  renderVersionChoices(model, version?.number);
   updateVersion();
   activateTab('overview');
 }
@@ -194,9 +208,13 @@ function showRoute(moveFocus = false) {
   if (recipeDialog.open) recipeDialog.close();
   if (withdrawDialog.open) withdrawDialog.close();
   setModelEditing(false);
-  const model = modelCatalog.find(item => location.hash === '#model/' + item.id);
+  const [, modelId, action, versionNumber] = location.hash.match(/^#model\/([^/]+)(?:\/(version|update)\/([^/]+))?$/) ?? [];
+  const selectedModel = modelCatalog.find(item => item.id === modelId);
+  const routeVersion = selectedModel?.versions.find(version => encodeURIComponent(version.number) === versionNumber);
+  const isUpdate = action === 'update' && Boolean(routeVersion);
+  const model = isUpdate ? undefined : selectedModel;
   const isDetail = Boolean(model);
-  const isCreate = location.hash === '#models/new';
+  const isCreate = location.hash === '#models/new' || isUpdate;
   const isAccounts = location.hash === '#accounts';
   const isIndustries = location.hash === '#industries';
   const customer = customers.find(item => location.hash === '#customer/' + item.id);
@@ -206,7 +224,9 @@ function showRoute(moveFocus = false) {
   if (!isAccounts && !accountModal.hidden) closeAccountModal(false);
   if (!isIndustries && !industryModal.hidden) closeIndustryModal(false);
   if (!customerModal.hidden) closeCustomerModal(false);
-  if (isCreate && createView.hidden) resetModelCreation();
+  if (isCreate && (createView.hidden || createRoute !== location.hash)) {
+    resetModelCreation(isUpdate ? selectedModel : undefined, isUpdate ? routeVersion : undefined);
+  }
   createView.hidden = !isCreate;
   listView.hidden = isDetail || isCreate || isAdmin;
   detailView.hidden = !isDetail;
@@ -233,11 +253,12 @@ function showRoute(moveFocus = false) {
   document.querySelector('#detail-crumb').hidden = !isDetail && !isCreate;
   document.querySelector('#detail-chevron').toggleAttribute('hidden', !isDetail && !isCreate);
   document.querySelector('#models-crumb').setAttribute('aria-current', isDetail || isCreate ? 'false' : 'page');
-  if (isCreate) setText('detail-crumb', '新增模型');
+  const createTitle = isUpdate ? '更新版本' : '新增模型';
+  if (isCreate) setText('detail-crumb', createTitle);
   const pageName = customer?.name ?? (isCustomerList ? '用戶管理' : isIndustries ? '產業管理'
-    : isAccounts ? '帳號管理' : isCreate ? '新增模型' : model?.name ?? '模型管理');
+    : isAccounts ? '帳號管理' : isCreate ? createTitle : model?.name ?? '模型管理');
   document.title = pageName + '｜Model Registry';
-  if (model) renderDetail(model);
+  if (model) renderDetail(model, routeVersion);
   if (moveFocus) {
     const heading = customer ? 'customer-heading' : isCustomerList ? 'customers-heading'
       : isIndustries ? 'industries-heading' : isAccounts ? 'accounts-heading'
@@ -281,26 +302,29 @@ function showDialog(title, text) {
 }
 
 function modelCardText() {
-  return '# ' + currentModel.name + ' 模型說明\n\n'
-    + (currentModel.cardContent ? currentModel.cardContent + '\n\n' : '')
-    + '## 模型簡介\n' + currentModel.overview + '\n\n'
-    + '## 適用情境\n' + currentModel.use + '\n\n'
-    + '## 限制與注意事項\n' + currentModel.limitations + '\n';
+  const metadata = modelVersionData(currentModel, selectedVersion());
+  return '# ' + metadata.name + ' 模型說明\n\n'
+    + (metadata.cardContent ? metadata.cardContent + '\n\n' : '')
+    + '## 模型簡介\n' + (metadata.overview ?? '') + '\n\n'
+    + '## 適用情境\n' + (metadata.use ?? '') + '\n\n'
+    + '## 限制與注意事項\n' + (metadata.limitations ?? '') + '\n';
 }
 
 function setModelEditing(editing) {
   modelEditor.hidden = !editing;
+  versionPicker.disabled = editing;
   document.querySelector('#model-actions').hidden = editing;
   document.querySelector('#overview').classList.toggle('editing', editing);
   document.querySelectorAll('[data-edit-field]').forEach(field => { field.hidden = !editing; });
   document.querySelectorAll('[data-edit-read]').forEach(field => { field.classList.toggle('edit-hidden', editing); });
-  document.querySelector('#detail-specs').hidden = !editing && !currentModel?.sampleFiles && !currentModel?.language;
+  const metadata = currentModel && modelVersionData(currentModel, selectedVersion());
+  document.querySelector('#detail-specs').hidden = !editing && !metadata?.sampleFiles && !metadata?.language;
   if (editing) renderModelIndustryEditor();
   else modelIndustrySelections.clear();
 }
 
 function modelForIndustryEditor() {
-  return { ...currentModel, country: modelEditor.elements.country.value };
+  return selectedVersion().metadata ? currentModel : { ...currentModel, country: modelEditor.elements.country.value };
 }
 
 function isModelAssignedToIndustry(industry, model) {
@@ -331,16 +355,17 @@ function renderRecipeExample(recipe) {
 const modelEditButton = document.querySelector('#edit-model');
 modelEditButton.addEventListener('click', () => {
   activateTab('overview');
+  const metadata = modelVersionData(currentModel, selectedVersion());
   for (const key of ['country', 'type']) {
     const select = modelEditor.elements.namedItem(key);
     select.replaceChildren();
-    addOptions(select, modelCatalog.map(model => model[key]));
+    addOptions(select, [metadata[key], ...modelCatalog.map(model => model[key])].filter(Boolean));
   }
   for (const key of ['name', 'publisher', 'country', 'type', 'language', 'overview', 'cardContent', 'use', 'limitations']) {
-    modelEditor.elements.namedItem(key).value = currentModel[key] ?? ({
-      language: currentModel.sampleFiles ? '多語言' : '',
-      overview: currentModel.description,
-      cardContent: currentModel.sampleFiles ? currentModel.name + ' 模型說明' : ''
+    modelEditor.elements.namedItem(key).value = metadata[key] ?? ({
+      language: metadata.sampleFiles ? '多語言' : '',
+      overview: metadata.description,
+      cardContent: metadata.sampleFiles ? metadata.name + ' 模型說明' : ''
     })[key] ?? '';
   }
   setModelEditing(true);
@@ -375,13 +400,13 @@ modelEditor.addEventListener('submit', event => {
     modelEditor.elements.namedItem(changes.name ? 'publisher' : 'name').focus();
     return;
   }
-  const version = versionPicker.value;
-  Object.assign(currentModel, changes);
+  const version = selectedVersion();
+  const { name, ...metadata } = changes;
+  currentModel.name = name;
+  Object.assign(version.metadata ?? currentModel, metadata);
   saveModelIndustrySelections(currentModel, modelIndustrySelections);
-  renderDetail(currentModel);
+  renderDetail(currentModel, version);
   document.title = currentModel.name + '｜Model Registry';
-  versionPicker.value = version;
-  updateVersion();
   renderList();
   modelEditButton.focus();
 });
@@ -523,7 +548,8 @@ document.querySelectorAll('[data-preview]').forEach(button => {
 });
 detailView.addEventListener('click', event => {
   if (event.target.closest('button[data-readme]')) {
-    showDialog('README.md', (currentModel.readme ?? modelCardText()).replace(/^#+ /gm, ''));
+    const metadata = modelVersionData(currentModel, selectedVersion());
+    showDialog('README.md', (metadata.readme ?? modelCardText()).replace(/^#+ /gm, ''));
   }
 });
 document.querySelector('#download-card').addEventListener('click', () => {

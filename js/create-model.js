@@ -12,6 +12,9 @@ const parseStatuses = [...createView.querySelectorAll('[data-parse-status]')];
 const requiredModelInfo = { publisher: '發行商', country: '發行國籍', type: '模型類型' };
 let modelPackage;
 let parsedPackage;
+let createRoute;
+let updatingModel;
+let updatingFrom;
 
 function showCreateStage(stage, focus = true) {
   const step = stage === 'basic' ? 0 : stage === 'package' ? 1 : 2;
@@ -21,15 +24,55 @@ function showCreateStage(stage, focus = true) {
   });
   createStages.forEach(panel => { panel.hidden = panel.dataset.createStage !== stage; });
   const context = document.getElementById('create-context');
-  context.hidden = step === 0;
+  context.hidden = !updatingModel && step === 0;
   if (focus) createStages.find(panel => !panel.hidden).querySelector('h2').focus();
 }
 
-function resetModelCreation() {
+function suggestVersion(model, version) {
+  const suffix = version.number.match(/\d+$/);
+  if (!suffix) return '';
+  const prefix = version.number.slice(0, suffix.index);
+  let number = BigInt(suffix[0]);
+  const existing = new Set(model.versions.map(item => item.number.toLowerCase()));
+  let suggestion;
+  do {
+    number += 1n;
+    suggestion = prefix + String(number).padStart(suffix[0].length, '0');
+  } while (existing.has(suggestion.toLowerCase()));
+  return suggestion;
+}
+
+function resetModelCreation(model, version) {
+  createRoute = location.hash;
+  updatingModel = model;
+  updatingFrom = version;
   createBasic.reset();
   createReview.reset();
   createFolder.value = '';
   createBasic.querySelectorAll('input').forEach(field => field.setCustomValidity(''));
+  createBasic.querySelectorAll('[data-update-version]').forEach(field => { field.hidden = !model; });
+  const name = createBasic.elements.modelName;
+  const number = createBasic.elements.version;
+  name.readOnly = Boolean(model);
+  if (model) {
+    name.value = model.name;
+    number.value = suggestVersion(model, version);
+    number.setAttribute('aria-describedby', 'create-version-help');
+  } else {
+    number.removeAttribute('aria-describedby');
+  }
+  const back = model ? modelVersionHash(model, version) : '#models';
+  document.getElementById('create-return').href = back;
+  document.getElementById('create-cancel').href = back;
+  document.getElementById('create-current-version').value = version?.number ?? '';
+  document.getElementById('create-basic-help').hidden = Boolean(model);
+  setText('create-return-label', model ? '返回模型' : '返回列表');
+  setText('create-heading', model ? '更新版本' : '新增模型');
+  setText('create-basic-title', model ? '版本資料' : '模型與初始版本');
+  setText('create-version-label', model ? '新版本號' : '初始版本號');
+  setText('create-context', model ? model.name + ' ／ 目前查看 ' + version.number : '');
+  setText('create-success-title', model ? '模型版本已建立' : '模型與初始版本已建立');
+  setText('create-success-help', model ? '可前往模型詳情查看新版本。' : '可前往模型詳情查看資料與初始版本。');
   createReview.querySelector('details').open = false;
   selectModelPackage();
   showCreateStage('basic', false);
@@ -55,23 +98,34 @@ function formatPackageSize(bytes) {
     .format(bytes / 1000 ** unit) + ' ' + units[unit];
 }
 
+function validateNewVersion() {
+  const input = createBasic.elements.version;
+  const number = input.value.trim();
+  const duplicate = updatingModel?.versions.some(version => version.number.toLowerCase() === number.toLowerCase());
+  input.setCustomValidity(!number ? (updatingModel ? '請輸入新版本號。' : '請輸入初始版本號。')
+    : duplicate ? '這個版本號已存在，請輸入其他版本號。' : '');
+  return input.reportValidity();
+}
+
 createBasic.addEventListener('input', event => event.target.setCustomValidity(''));
 createBasic.addEventListener('submit', event => {
   event.preventDefault();
   const name = createBasic.elements.modelName;
   const version = createBasic.elements.version;
-  const empty = [name, version].find(field => !field.value.trim());
-  if (empty) {
-    empty.setCustomValidity(empty === name ? '請輸入模型名稱。' : '請輸入初始版本號。');
-    empty.reportValidity();
+  if (!name.value.trim()) {
+    name.setCustomValidity('請輸入模型名稱。');
+    name.reportValidity();
     return;
   }
+  if (!validateNewVersion()) return;
   name.value = name.value.trim();
   version.value = version.value.trim();
-  const context = name.value + ' ／ 初始版本 ' + version.value;
-  for (const id of ['create-context', 'create-progress-context', 'create-review-context', 'create-success-context']) {
-    setText(id, context);
-  }
+  const versionContext = name.value + ' ／ ' + (updatingModel ? '新版本 ' : '初始版本 ') + version.value;
+  if (!updatingModel) setText('create-context', versionContext);
+  const shortContext = updatingModel ? name.value + ' ／ ' + version.value : versionContext;
+  setText('create-progress-context', shortContext);
+  setText('create-review-context', versionContext);
+  setText('create-success-context', shortContext);
   showCreateStage('package');
 });
 
@@ -102,14 +156,14 @@ document.getElementById('create-example').addEventListener('click', () => {
   const recipe = gemmaRecipe('GB300', 'AFS Box', createBasic.elements.version.value).json;
   const files = {
     'config.json': JSON.stringify({
-      publisher: 'TWAI', registry_model_type: '多模態模型', torch_dtype: 'float4',
+      publisher: updatingModel ? undefined : 'TWAI', registry_model_type: updatingModel?.type ?? '多模態模型', torch_dtype: 'float4',
       quantization_config: { quant_type: 'NVFP4' }, architectures: ['Gemma4ForConditionalGeneration'],
       description: '支援文字與圖片理解。', use_cases: '文字生成、摘要、影像理解', limitations: '重要結果需人工核對'
     }),
     'model.safetensors.index.json': JSON.stringify({
       weight_map: { embedding: 'model-00001-of-00002.safetensors', output: 'model-00002-of-00002.safetensors' }
     }),
-    'README.md': 'FFM-Gemma 4 31B NVFP4 模型說明。支援文字與圖片理解。',
+    'README.md': (updatingModel?.name ?? 'FFM-Gemma 4 31B NVFP4') + ' 模型說明。支援文字與圖片理解。',
     'gb300-recipe.json': JSON.stringify(recipe),
     'model-00001-of-00002.safetensors': '',
     'model-00002-of-00002.safetensors': '',
@@ -118,7 +172,7 @@ document.getElementById('create-example').addEventListener('click', () => {
     'generation_config.json': ''
   };
   selectModelPackage({
-    name: 'ffm-gemma-4-31b-nvfp4',
+    name: updatingModel?.id ?? 'ffm-gemma-4-31b-nvfp4',
     entries: Object.entries(files).map(([path, content]) => ({ path, file: new File([content], path) })),
     size: '32.67 GB',
     example: true
@@ -216,6 +270,7 @@ function updateParseProgress(completed) {
 }
 
 function showParsedPackage(selection, result) {
+  const previous = updatingModel ? modelVersionData(updatingModel, updatingFrom) : {};
   const options = {
     country: ['台灣', '美國', '日本', '南韓', '中國', '法國', '英國', '德國', '加拿大', '其他'],
     type: ['多模態模型', '語言模型', '推理模型', '向量模型', '其他']
@@ -223,9 +278,11 @@ function showParsedPackage(selection, result) {
   for (const [key, choices] of Object.entries(options)) {
     const select = createReview.elements[key];
     select.replaceChildren(select.options[0]);
-    addOptions(select, [...choices, ...modelCatalog.map(model => model[key]), result.fields[key]].filter(Boolean));
+    addOptions(select, [...choices, ...modelCatalog.map(model => model[key]), previous[key], result.fields[key]].filter(Boolean));
   }
-  for (const [key, value] of Object.entries(result.fields)) createReview.elements[key].value = value;
+  for (const [key, value] of Object.entries(result.fields)) {
+    createReview.elements[key].value = value || (key === 'country' ? '' : previous[key] ?? '');
+  }
   document.getElementById('create-card-source').hidden = !result.readme;
   setText('create-review-size', selection.size);
   setText('create-review-count', selection.entries.length);
@@ -253,7 +310,7 @@ createParse.addEventListener('click', async () => {
     showCreateStage('review');
     return;
   }
-  const isActive = () => !createView.hidden && modelPackage === selection && location.hash === '#models/new';
+  const isActive = () => !createView.hidden && modelPackage === selection && location.hash === createRoute;
   createPackageError.hidden = true;
   updateParseProgress(0);
   showCreateStage('progress');
@@ -302,14 +359,18 @@ createReview.addEventListener('change', updateCreateReview);
 createReview.addEventListener('submit', event => {
   event.preventDefault();
   if (createReview.hidden || !parsedPackage || !updateCreateReview()) return;
+  if (updatingModel?.versions.some(version => version.number.toLowerCase() === createBasic.elements.version.value.toLowerCase())) {
+    showCreateStage('basic');
+    validateNewVersion();
+    return;
+  }
 
   const fields = Object.fromEntries([...new FormData(createReview)].map(([key, value]) => [key, value.trim()]));
   const name = createBasic.elements.modelName.value;
   const number = createBasic.elements.version.value;
   const { readme, recipes } = parsedPackage;
-  const model = {
-    ...fields, id: 'created-' + (modelCatalog.length + 1), name, size: modelPackage.size,
-    description: fields.overview,
+  const metadata = {
+    ...fields, size: modelPackage.size,
     readme: readme ? parsedPackage.fields.cardContent : null,
     readmePath: readme?.path,
     files: modelPackage.entries.map(({ path }) => ({
@@ -319,18 +380,26 @@ createReview.addEventListener('submit', event => {
         : weightFormat(path) ? '模型權重'
         : recipes.some(recipe => recipe.source === path) ? '部署配方'
         : path === 'config.json' ? '模型設定' : '—'
-    })),
-    versions: [{
-      number, status: '編輯中', notes: '建立初始版本。',
-      hardware: [...new Set(recipes.map(recipe => recipe.hardware).filter(Boolean))],
-      recipes
-    }]
+    }))
   };
-  modelCatalog.unshift(model);
+  const version = {
+    number, status: '編輯中', notes: updatingModel ? createBasic.elements.notes.value.trim() : '建立初始版本。',
+    hardware: [...new Set(recipes.map(recipe => recipe.hardware).filter(Boolean))],
+    recipes: modelPackage.example ? recipes.map(recipe => ({ ...recipe, json: { ...recipe.json, model_version: number } })) : recipes
+  };
+  const model = updatingModel ?? {
+    ...metadata, id: 'created-' + (modelCatalog.length + 1), name, description: fields.overview, versions: [version]
+  };
+  if (updatingModel) {
+    version.metadata = metadata;
+    model.versions.unshift(version);
+  } else {
+    modelCatalog.unshift(model);
+    document.querySelector('#model-filters').reset();
+  }
   parsedPackage = undefined;
   updateCatalogFilters();
-  document.querySelector('#model-filters').reset();
   renderList();
-  document.getElementById('create-open-version').href = '#model/' + model.id;
+  document.getElementById('create-open-version').href = modelVersionHash(model, version);
   showCreateStage('success');
 });
