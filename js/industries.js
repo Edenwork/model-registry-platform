@@ -30,13 +30,16 @@ function industryModelRestriction(model, rule) {
   return model.versions.some(version => version.status === '已上架') ? '' : '目前沒有上架版本';
 }
 
+function industryCanAccessModel(industry, model) {
+  return !industryModelRestriction(model, industry.rule)
+    && (industry.modelIds == null || industry.modelIds.includes(model.id));
+}
+
 function renderIndustries() {
   industryRows.innerHTML = industries.map(industry => {
     const name = escapeHtml(industry.name);
     const restricted = industry.rule === 'restricted';
-    const availableModels = modelCatalog.filter(model =>
-      !industryModelRestriction(model, industry.rule) && (industry.modelIds == null || industry.modelIds.includes(model.id))
-    );
+    const availableModels = modelCatalog.filter(model => industryCanAccessModel(industry, model));
     const modelLinks = availableModels.map(model =>
       `<li><a class="pill" href="#model/${escapeHtml(model.id)}">${escapeHtml(model.name)}</a></li>`
     ).join('');

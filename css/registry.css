@@ -1347,8 +1347,30 @@ main {
   gap: 12px;
 }
 
-.model-overview-card > :is(.specs, .usage, .specification-list, .size, .downloads) {
+.model-overview-card > :is(.specs, .usage, .specification-list, .size, .downloads, .model-industry-details) {
   margin: 20px 24px;
+}
+
+.model-overview-card > .model-industry-details {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.model-industry-details dt {
+  font-weight: 600;
+}
+
+.model-industry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.model-industry-tags .pill {
+  overflow-wrap: anywhere;
 }
 
 .model-overview-card .specs {
@@ -1947,7 +1969,7 @@ body:has(.admin-modal:not([hidden])) {
     padding-inline: 16px;
   }
 
-  .model-overview-card > :is(.specs, .usage, .specification-list, .size, .downloads) {
+  .model-overview-card > :is(.specs, .usage, .specification-list, .size, .downloads, .model-industry-details) {
     margin-inline: 16px;
   }
 

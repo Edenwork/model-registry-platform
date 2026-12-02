@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=industry-model-picker-1">
+  <link rel="stylesheet" href="css/registry.css?v=model-industry-tags-1">
 </head>
 
 <body>
@@ -745,6 +745,12 @@
                   <dd id="detail-format">Safetensors</dd>
                 </div>
               </dl>
+              <dl class="model-industry-details">
+                <div>
+                  <dt>可取用產業別</dt>
+                  <dd class="model-industry-tags" id="detail-industry-tags"></dd>
+                </div>
+              </dl>
             </article>
 
             <article class="card model-overview-card" aria-labelledby="model-card-title">
@@ -1203,9 +1209,9 @@
   <script src="js/models.js" defer></script>
   <script src="js/create-model.js?v=readme-preview-1" defer></script>
   <script src="js/accounts.js?v=industry-management-1" defer></script>
-  <script src="js/industries.js?v=industry-model-picker-1" defer></script>
+  <script src="js/industries.js?v=model-industry-tags-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=sidebar-profile-1" defer></script>
+  <script src="js/registry.js?v=model-industry-tags-1" defer></script>
 </body>
 
 </html>

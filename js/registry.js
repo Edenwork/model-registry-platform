@@ -74,8 +74,21 @@ function selectedVersion() {
   return currentModel.versions.find(version => version.number === versionPicker.value);
 }
 
+function renderModelTags(id, labels, emptyText = '') {
+  const tags = document.getElementById(id);
+  tags.replaceChildren(...labels.map(label => {
+    const tag = document.createElement('span');
+    tag.className = 'pill';
+    tag.textContent = label;
+    return tag;
+  }));
+  if (!labels.length) tags.textContent = emptyText;
+}
+
 function updateVersion() {
   const version = selectedVersion();
+  const availableIndustries = industries.filter(industry => industryCanAccessModel(industry, currentModel));
+  renderModelTags('detail-industry-tags', availableIndustries.map(industry => industry.name), '目前無可取用產業');
   setText('context', currentModel.context ?? '—');
   setText('download-version', version.number);
   setText('size', currentModel.size ?? '—');
@@ -129,14 +142,7 @@ function renderDetail(model) {
   document.querySelector('#detail-card-content-block').hidden = !model.cardContent;
   setText('detail-name', model.name);
   setText('detail-crumb', model.name);
-  const labels = [model.precision, model.quantization, model.type].filter(Boolean);
-  const tags = labels.map(label => {
-    const tag = document.createElement('span');
-    tag.className = 'pill';
-    tag.textContent = label;
-    return tag;
-  });
-  document.querySelector('#detail-meta').replaceChildren(...tags);
+  renderModelTags('detail-meta', [model.precision, model.quantization, model.type].filter(Boolean));
   setText('detail-publisher', model.publisher);
   setText('detail-country', model.country);
   setText('detail-type', model.type);
