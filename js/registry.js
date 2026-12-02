@@ -10,6 +10,8 @@ const workspaceShell = document.querySelector('.shell');
 const detailView = document.querySelector('#model-detail');
 const versionRows = document.querySelector('#version-rows');
 const modelEditor = document.querySelector('#model-editor');
+const modelIndustryOptions = document.getElementById('model-industry-options');
+const modelIndustrySelections = new Map();
 const recipeEditor = document.querySelector('#recipe-editor');
 const recipeDialog = document.querySelector('#recipe-editor-dialog');
 const recipeRows = document.querySelector('#recipe-table');
@@ -293,6 +295,30 @@ function setModelEditing(editing) {
   document.querySelectorAll('[data-edit-field]').forEach(field => { field.hidden = !editing; });
   document.querySelectorAll('[data-edit-read]').forEach(field => { field.classList.toggle('edit-hidden', editing); });
   document.querySelector('#detail-specs').hidden = !editing && !currentModel?.sampleFiles && !currentModel?.language;
+  if (editing) renderModelIndustryEditor();
+  else modelIndustrySelections.clear();
+}
+
+function modelForIndustryEditor() {
+  return { ...currentModel, country: modelEditor.elements.country.value };
+}
+
+function isModelAssignedToIndustry(industry, model) {
+  return industry.modelIds?.includes(model.id) ?? industryCanAccessModel(industry, model);
+}
+
+function renderModelIndustryEditor() {
+  const model = modelForIndustryEditor();
+  modelIndustryOptions.innerHTML = industries.map(industry => {
+    const restriction = industryModelRestriction(model, industry.rule);
+    const checked = modelIndustrySelections.get(industry.id) ?? isModelAssignedToIndustry(industry, model);
+    const mode = industry.modelIds == null ? '依規則自動納入' : '自訂模型清單';
+    return `<label class="industry-rule">
+      <input class="form-check-input" type="checkbox" value="${industry.id}"
+        ${checked ? 'checked' : ''} ${restriction && !checked ? 'disabled' : ''}>
+      <span><strong>${escapeHtml(industry.name)}</strong><small>${restriction || mode}</small></span>
+    </label>`;
+  }).join('');
 }
 
 function renderRecipeExample(recipe) {
@@ -326,8 +352,24 @@ document.querySelector('#cancel-model-edit').addEventListener('click', () => {
   modelEditButton.focus();
 });
 
+modelEditor.elements.country.addEventListener('change', () => {
+  if (!modelEditor.hidden) renderModelIndustryEditor();
+});
+
+modelIndustryOptions.addEventListener('change', event => {
+  const checkbox = event.target;
+  const industry = industries.find(item => item.id === Number(checkbox.value));
+  if (!industry || modelEditor.hidden) return;
+
+  const model = modelForIndustryEditor();
+  if (checkbox.checked === isModelAssignedToIndustry(industry, model)) modelIndustrySelections.delete(industry.id);
+  else modelIndustrySelections.set(industry.id, checkbox.checked);
+  if (!checkbox.checked && industryModelRestriction(model, industry.rule)) checkbox.disabled = true;
+});
+
 modelEditor.addEventListener('submit', event => {
   event.preventDefault();
+  if (modelEditor.hidden) return;
   const changes = Object.fromEntries([...new FormData(modelEditor)].map(([key, value]) => [key, value.trim()]));
   if (!changes.name || !changes.publisher) {
     modelEditor.elements.namedItem(changes.name ? 'publisher' : 'name').focus();
@@ -335,6 +377,7 @@ modelEditor.addEventListener('submit', event => {
   }
   const version = versionPicker.value;
   Object.assign(currentModel, changes);
+  saveModelIndustrySelections(currentModel, modelIndustrySelections);
   renderDetail(currentModel);
   document.title = currentModel.name + '｜Model Registry';
   versionPicker.value = version;

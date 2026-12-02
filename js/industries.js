@@ -35,6 +35,21 @@ function industryCanAccessModel(industry, model) {
     && (industry.modelIds == null || industry.modelIds.includes(model.id));
 }
 
+function saveModelIndustrySelections(model, selections) {
+  for (const industry of industries) {
+    if (!selections.has(industry.id)) continue;
+    const selected = selections.get(industry.id);
+    if (selected && industryModelRestriction(model, industry.rule)) continue;
+
+    if (industry.modelIds == null) {
+      if (selected) continue;
+      industry.modelIds = modelCatalog.filter(item => industryCanAccessModel(industry, item)).map(item => item.id);
+    }
+    if (selected && !industry.modelIds.includes(model.id)) industry.modelIds.push(model.id);
+    if (!selected) industry.modelIds = industry.modelIds.filter(id => id !== model.id);
+  }
+}
+
 function renderIndustries() {
   industryRows.innerHTML = industries.map(industry => {
     const name = escapeHtml(industry.name);

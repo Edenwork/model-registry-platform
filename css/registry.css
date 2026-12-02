@@ -1373,6 +1373,35 @@ main {
   overflow-wrap: anywhere;
 }
 
+.model-industry-editor legend {
+  float: none;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.model-industry-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.model-industry-options .form-check-input:checked {
+  border-color: var(--blue);
+  background-color: var(--blue);
+}
+
+.model-industry-options .industry-rule:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+.model-industry-help {
+  font-size: 13px;
+}
+
 .model-overview-card .specs {
   --field-divider-offset: -17px;
   row-gap: 34px;
@@ -1975,6 +2004,10 @@ body:has(.admin-modal:not([hidden])) {
 
   #model-detail .tabs {
     column-gap: 16px;
+  }
+
+  .model-industry-options {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #customer-crumb {

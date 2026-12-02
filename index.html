@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=model-industry-tags-1">
+  <link rel="stylesheet" href="css/registry.css?v=model-industry-edit-1">
 </head>
 
 <body>
@@ -745,12 +745,17 @@
                   <dd id="detail-format">Safetensors</dd>
                 </div>
               </dl>
-              <dl class="model-industry-details">
+              <dl class="model-industry-details" data-edit-read>
                 <div>
                   <dt>可取用產業別</dt>
                   <dd class="model-industry-tags" id="detail-industry-tags"></dd>
                 </div>
               </dl>
+              <fieldset class="model-industry-details model-industry-editor" data-edit-field hidden>
+                <legend>可取用產業別</legend>
+                <p class="model-industry-help">取消選取自動納入的產業後，該產業會改用自訂清單，保留其他目前可取用的模型。</p>
+                <div class="model-industry-options" id="model-industry-options"></div>
+              </fieldset>
             </article>
 
             <article class="card model-overview-card" aria-labelledby="model-card-title">
@@ -1087,13 +1092,13 @@
               <label class="industry-rule">
                 <input class="form-check-input" type="radio" name="rule" value="standard" required
                   aria-labelledby="industry-standard-label" aria-describedby="industry-standard-description">
-                <span><strong id="industry-standard-label">依一般取用規則</strong><small
+                <span><strong id="industry-standard-label">無限制取用規則</strong><small
                     id="industry-standard-description">依金鑰資格及版本上架狀態提供模型。</small></span>
               </label>
               <label class="industry-rule">
                 <input class="form-check-input" type="radio" name="rule" value="restricted"
                   aria-labelledby="industry-restricted-label" aria-describedby="industry-restricted-description">
-                <span><strong id="industry-restricted-label">限制取用中國來源模型</strong><small
+                <span><strong id="industry-restricted-label">禁用中國來源模型</strong><small
                     id="industry-restricted-description">限制查詢與下載發行國籍為中國的模型，以及取得其 Recipe。</small></span>
               </label>
             </fieldset>
@@ -1209,9 +1214,9 @@
   <script src="js/models.js" defer></script>
   <script src="js/create-model.js?v=readme-preview-1" defer></script>
   <script src="js/accounts.js?v=industry-management-1" defer></script>
-  <script src="js/industries.js?v=model-industry-tags-1" defer></script>
+  <script src="js/industries.js?v=model-industry-edit-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=model-industry-tags-1" defer></script>
+  <script src="js/registry.js?v=model-industry-edit-1" defer></script>
 </body>
 
 </html>
