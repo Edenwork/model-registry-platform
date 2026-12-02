@@ -399,7 +399,8 @@ createReview.addEventListener('submit', event => {
   }
   parsedPackage = undefined;
   updateCatalogFilters();
-  renderList();
+  if (updatingModel) renderList();
+  else modelPagination.reset();
   document.getElementById('create-open-version').href = modelVersionHash(model, version);
   showCreateStage('success');
 });

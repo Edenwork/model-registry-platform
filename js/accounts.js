@@ -4,6 +4,7 @@ const accountConfirmation = document.getElementById('account-confirmation');
 const accountQuery = document.getElementById('account-query');
 const accountStatusFilter = document.getElementById('account-status-filter');
 const accountRows = document.getElementById('account-rows');
+const accountPagination = createListPagination('account', '帳號', renderAccounts);
 const addAccountButton = document.getElementById('add-account');
 const accountStatusSection = document.getElementById('account-editor-status');
 const accountEditStatus = document.getElementById('account-edit-status');
@@ -17,14 +18,14 @@ const accounts = [
 let activeAccount;
 let accountModalTrigger;
 
-function renderAccounts() {
+function renderAccounts(focusAccount) {
   const query = accountQuery.value.trim().toLowerCase();
   const status = accountStatusFilter.value;
   const results = accounts.filter(account =>
     (account.name.toLowerCase().includes(query) || account.email.toLowerCase().includes(query))
     && (!status || account.enabled === (status === 'enabled'))
   );
-  accountRows.innerHTML = results.map(account => {
+  accountRows.innerHTML = accountPagination.visibleRows(results, focusAccount).map(account => {
     const name = escapeHtml(account.name);
     return `<tr data-account-id="${account.id}">
       <th scope="row">${name}</th>
@@ -35,7 +36,6 @@ function renderAccounts() {
       <td><button class="btn" type="button" data-account-edit aria-label="編輯 ${name}">編輯</button></td>
     </tr>`;
   }).join('') || '<tr><td class="list-empty" colspan="6">查無符合條件的帳號</td></tr>';
-  setText('account-count', '共 ' + results.length + ' 筆帳號');
 }
 
 function showAccountEditor(focusTarget) {
@@ -84,8 +84,8 @@ function dismissAccountModal() {
 }
 
 document.getElementById('account-filters').addEventListener('submit', event => event.preventDefault());
-accountQuery.addEventListener('input', renderAccounts);
-accountStatusFilter.addEventListener('change', renderAccounts);
+accountQuery.addEventListener('input', accountPagination.reset);
+accountStatusFilter.addEventListener('change', accountPagination.reset);
 addAccountButton.addEventListener('click', () => openAccountModal(addAccountButton));
 
 accountRows.addEventListener('click', event => {
@@ -151,7 +151,7 @@ accountEditor.addEventListener('submit', event => {
   const account = activeAccount ?? { id: accounts.length + 1, enabled: true };
   Object.assign(account, { name, email, role });
   if (!activeAccount) accounts.push(account);
-  renderAccounts();
+  renderAccounts(account);
   closeAccountModal(false);
   accountEditControl(account).focus();
 });
@@ -161,7 +161,7 @@ accountConfirmation.addEventListener('submit', event => {
   if (accountModal.hidden || accountConfirmation.hidden || !activeAccount || activeAccount.id === currentAccountId) return;
 
   activeAccount.enabled = accountEditStatus.value === 'enabled';
-  renderAccounts();
+  renderAccounts(activeAccount);
   accountModalTrigger = accountEditControl(activeAccount);
   showAccountEditor(accountEditStatus);
 });

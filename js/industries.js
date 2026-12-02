@@ -1,4 +1,5 @@
 const industryRows = document.getElementById('industry-rows');
+const industryPagination = createListPagination('industry', '產業', renderIndustries);
 const industryModal = document.getElementById('industry-modal');
 const industryEditor = document.getElementById('industry-editor');
 const industryName = industryEditor.elements.name;
@@ -50,8 +51,8 @@ function saveModelIndustrySelections(model, selections) {
   }
 }
 
-function renderIndustries() {
-  industryRows.innerHTML = industries.map(industry => {
+function renderIndustries(focusIndustry) {
+  industryRows.innerHTML = industryPagination.visibleRows(industries, focusIndustry).map(industry => {
     const name = escapeHtml(industry.name);
     const restricted = industry.rule === 'restricted';
     const availableModels = modelCatalog.filter(model => industryCanAccessModel(industry, model));
@@ -64,7 +65,7 @@ function renderIndustries() {
       <td>${modelLinks ? `<ul class="industry-models">${modelLinks}</ul>` : '<span class="industry-model-empty">目前無可取用模型</span>'}</td>
       <td><button class="btn" type="button" data-industry-edit aria-label="編輯 ${name}">編輯</button></td>
     </tr>`;
-  }).join('');
+  }).join('') || '<tr><td class="list-empty" colspan="4">目前無產業資料</td></tr>';
 }
 
 function updateIndustryEditor() {
@@ -188,7 +189,7 @@ industryEditor.addEventListener('submit', event => {
   const modelIds = industryModelMode.value === 'custom' ? [...selectedIndustryModels] : null;
   Object.assign(industry, { name, rule, modelIds });
   if (!editingIndustry) industries.push(industry);
-  renderIndustries();
+  renderIndustries(industry);
   closeIndustryModal(false);
   industryRows.querySelector('[data-industry-id="' + industry.id + '"] [data-industry-edit]').focus();
 });

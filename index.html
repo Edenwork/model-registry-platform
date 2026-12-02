@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=model-version-update-1">
+  <link rel="stylesheet" href="css/registry.css?v=list-pagination-1">
 </head>
 
 <body>
@@ -220,7 +220,14 @@
               <tbody id="model-rows"></tbody>
             </table>
           </div>
-          <footer id="model-count" class="list-count" role="status" aria-live="polite"></footer>
+          <footer class="list-count list-footer">
+            <span id="model-count" role="status"></span>
+            <nav class="list-pagination" id="model-pagination" aria-label="模型清單分頁">
+              <button class="btn" type="button" id="model-prev-page" disabled>上一頁</button>
+              <span class="list-page-info" id="model-page-info" role="status"></span>
+              <button class="btn" type="button" id="model-next-page" disabled>下一頁</button>
+            </nav>
+          </footer>
         </div>
       </section>
       <section id="customer-list" class="workspace list-workspace" aria-labelledby="customers-heading" hidden>
@@ -263,7 +270,14 @@
               <tbody id="customer-rows"></tbody>
             </table>
           </div>
-          <footer class="list-count" id="customer-count" role="status"></footer>
+          <footer class="list-count list-footer">
+            <span id="customer-count" role="status"></span>
+            <nav class="list-pagination" id="customer-pagination" aria-label="客戶清單分頁">
+              <button class="btn" type="button" id="customer-prev-page" disabled>上一頁</button>
+              <span class="list-page-info" id="customer-page-info" role="status"></span>
+              <button class="btn" type="button" id="customer-next-page" disabled>下一頁</button>
+            </nav>
+          </footer>
         </div>
       </section>
       <section id="customer-detail" class="workspace customer-detail" aria-labelledby="customer-heading" hidden>
@@ -433,7 +447,14 @@
               <tbody id="account-rows"></tbody>
             </table>
           </div>
-          <footer id="account-count" class="list-count" role="status"></footer>
+          <footer class="list-count list-footer">
+            <span id="account-count" role="status"></span>
+            <nav class="list-pagination" id="account-pagination" aria-label="帳號清單分頁">
+              <button class="btn" type="button" id="account-prev-page" disabled>上一頁</button>
+              <span class="list-page-info" id="account-page-info" role="status"></span>
+              <button class="btn" type="button" id="account-next-page" disabled>下一頁</button>
+            </nav>
+          </footer>
         </div>
       </section>
       <section id="industry-list" class="workspace list-workspace" aria-labelledby="industries-heading" hidden>
@@ -460,6 +481,14 @@
               <tbody id="industry-rows"></tbody>
             </table>
           </div>
+          <footer class="list-count list-footer">
+            <span id="industry-count" role="status"></span>
+            <nav class="list-pagination" id="industry-pagination" aria-label="產業清單分頁">
+              <button class="btn" type="button" id="industry-prev-page" disabled>上一頁</button>
+              <span class="list-page-info" id="industry-page-info" role="status"></span>
+              <button class="btn" type="button" id="industry-next-page" disabled>下一頁</button>
+            </nav>
+          </footer>
         </div>
       </section>
       <section id="model-create" class="workspace create-workspace" aria-labelledby="create-heading" hidden>
@@ -1220,11 +1249,12 @@
     </div>
   </div>
   <script src="js/models.js" defer></script>
-  <script src="js/create-model.js?v=model-version-update-1" defer></script>
-  <script src="js/accounts.js?v=industry-management-1" defer></script>
-  <script src="js/industries.js?v=model-industry-edit-1" defer></script>
-  <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=model-version-update-1" defer></script>
+  <script src="js/list-pagination.js?v=list-pagination-1" defer></script>
+  <script src="js/create-model.js?v=list-pagination-1" defer></script>
+  <script src="js/accounts.js?v=list-pagination-1" defer></script>
+  <script src="js/industries.js?v=list-pagination-1" defer></script>
+  <script src="js/customers.js?v=list-pagination-1" defer></script>
+  <script src="js/registry.js?v=list-pagination-1" defer></script>
 </body>
 
 </html>

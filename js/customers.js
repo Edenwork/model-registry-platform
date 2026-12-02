@@ -3,6 +3,7 @@ const customerDetail = document.getElementById('customer-detail');
 const customerRows = document.getElementById('customer-rows');
 const customerQuery = document.getElementById('customer-query');
 const customerStatusFilter = document.getElementById('customer-status-filter');
+const customerPagination = createListPagination('customer', '客戶', renderCustomers);
 const customerModal = document.getElementById('customer-modal');
 const customerForm = document.getElementById('customer-modal-form');
 const customerEditFields = document.getElementById('customer-edit-fields');
@@ -100,7 +101,7 @@ function renderCustomers() {
       (!customerStatusFilter.value || state === customerStatusFilter.value)
       && [customer.name, customer.id, customer.contact, customer.email].some(value => value.toLowerCase().includes(query))
     );
-  customerRows.innerHTML = results.map(({ customer, state }) => {
+  customerRows.innerHTML = customerPagination.visibleRows(results).map(({ customer, state }) => {
     const name = escapeHtml(customer.name);
     const { label, style, query: queryAccess, download } = customerKeyStates[state];
     return `<tr>
@@ -112,7 +113,6 @@ function renderCustomers() {
       <td><a class="btn" href="#customer/${customer.id}" aria-label="查看 ${name}">查看</a></td>
     </tr>`;
   }).join('') || '<tr><td class="list-empty" colspan="7">查無符合條件的客戶</td></tr>';
-  setText('customer-count', '共 ' + results.length + ' 筆客戶');
 }
 
 function renderCustomer(customer) {
@@ -354,8 +354,8 @@ async function copyCustomerValue(button) {
 
 for (const [value, state] of Object.entries(customerKeyStates)) customerStatusFilter.add(new Option(state.label, value));
 document.getElementById('customer-filters').addEventListener('submit', event => event.preventDefault());
-customerQuery.addEventListener('input', renderCustomers);
-customerStatusFilter.addEventListener('change', renderCustomers);
+customerQuery.addEventListener('input', customerPagination.reset);
+customerStatusFilter.addEventListener('change', customerPagination.reset);
 
 const addCustomerButton = document.getElementById('add-customer');
 addCustomerButton.addEventListener('click', () => openCustomerModal(addCustomerButton, 'add'));

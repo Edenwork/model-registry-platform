@@ -6,6 +6,7 @@ const typeFilter = document.querySelector('#filter-type');
 const hardwareFilter = document.querySelector('#filter-hardware');
 const countryFilter = document.querySelector('#filter-country');
 const listView = document.querySelector('#model-list');
+const modelPagination = createListPagination('model', '模型', renderList);
 const workspaceShell = document.querySelector('.shell');
 const detailView = document.querySelector('#model-detail');
 const versionRows = document.querySelector('#version-rows');
@@ -53,7 +54,7 @@ function renderList() {
       && (!countryFilter.value || model.country === countryFilter.value);
   });
   // Editable catalog fields are escaped before rendering the table.
-  document.querySelector('#model-rows').innerHTML = results.map(model => {
+  document.querySelector('#model-rows').innerHTML = modelPagination.visibleRows(results).map(model => {
     const target = '#model/' + model.id;
     const latest = latestPublished(model);
     const hardware = latest.hardware.map(item => '<span class="pill">' + escapeHtml(item) + '</span>').join('');
@@ -69,7 +70,6 @@ function renderList() {
       <td><a class="btn" href="${target}" aria-label="查看 ${escapeHtml(model.name)}">查看</a></td>
     </tr>`;
   }).join('') || '<tr><td class="list-empty" colspan="7">查無符合條件的模型</td></tr>';
-  setText('model-count', '共 ' + results.length + ' 筆模型');
 }
 
 function selectedVersion() {
@@ -510,8 +510,8 @@ function updateCatalogFilters() {
 }
 
 updateCatalogFilters();
-query.addEventListener('input', renderList);
-[typeFilter, hardwareFilter, countryFilter].forEach(select => select.addEventListener('change', renderList));
+query.addEventListener('input', modelPagination.reset);
+[typeFilter, hardwareFilter, countryFilter].forEach(select => select.addEventListener('change', modelPagination.reset));
 document.querySelector('#model-filters').addEventListener('submit', event => event.preventDefault());
 window.addEventListener('hashchange', () => showRoute(true));
 
