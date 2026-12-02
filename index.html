@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=right-drawer-1">
+  <link rel="stylesheet" href="css/registry.css?v=account-fields-1">
 </head>
 
 <body>
@@ -110,6 +110,14 @@
     <symbol id="copy" viewBox="0 0 24 24">
       <rect x="8" y="8" width="12" height="12" rx="2" />
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M2.1 12.6a1.6 1.6 0 0 1 0-1.2 10.75 10.75 0 0 1 19.8 0 1.6 1.6 0 0 1 0 1.2 10.75 10.75 0 0 1-19.8 0Z" />
+      <circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="eye-off" viewBox="0 0 24 24">
+      <path d="m3 3 18 18M7.3 7.4a10.75 10.75 0 0 0-5.2 4 1.6 1.6 0 0 0 0 1.2 10.75 10.75 0 0 0 15 4.4M10.8 6.1a10.75 10.75 0 0 1 11.1 5.3 1.6 1.6 0 0 1 0 1.2 10.75 10.75 0 0 1-2 2.9" />
+      <path d="M9 12a3 3 0 0 0 3 3m2.1-5.1a3 3 0 0 1 .9 2.1" />
     </symbol>
     <symbol id="logout" viewBox="0 0 24 24">
       <path d="M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -1074,15 +1082,46 @@
         </header>
         <form id="account-editor" class="drawer-form" hidden>
           <div class="drawer-body">
-            <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name"
-                class="form-control" placeholder="輸入姓名" required></div>
-            <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email"
+            <div class="edit-field"><label for="account-email">帳號</label><input id="account-email" name="email"
                 type="email" class="form-control" placeholder="name@example.com" required></div>
-            <div class="edit-field"><label for="account-role">身分</label>
-              <select id="account-role" name="role" class="form-select">
-                <option value="member">使用者</option>
-                <option value="admin">系統管理員</option>
-              </select>
+            <div class="edit-field" id="account-initial-password-section" hidden>
+              <label for="account-initial-password">密碼</label>
+              <div class="account-password-row">
+                <div class="account-password-field">
+                  <input class="form-control" id="account-initial-password" type="password" placeholder="請先產生密碼" readonly autocomplete="off">
+                  <button class="account-password-toggle" type="button" aria-label="顯示密碼" aria-pressed="false"
+                    aria-controls="account-initial-password" data-account-password-toggle disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#eye" /></svg>
+                  </button>
+                </div>
+                <button class="btn" type="button" id="account-generate-password"><svg class="icon" aria-hidden="true"><use href="#key" /></svg><span>產生密碼</span></button>
+              </div>
+              <p class="account-password-feedback" id="account-generate-feedback" role="status"></p>
+            </div>
+            <fieldset class="account-field-group">
+              <legend>角色</legend>
+              <div class="account-role-options">
+                <label class="account-inline-option"><input class="form-check-input" type="radio" name="role" value="admin">系統管理員</label>
+                <label class="account-inline-option"><input class="form-check-input" type="radio" name="role" value="member" checked>使用者</label>
+              </div>
+            </fieldset>
+            <fieldset class="account-field-group">
+              <legend>姓氏／名字</legend>
+              <div class="account-name-fields edit-field">
+                <div>
+                  <label for="account-last-name" class="visually-hidden">姓氏（選填）</label>
+                  <input id="account-last-name" name="lastName" class="form-control" placeholder="姓氏（選填）">
+                </div>
+                <div>
+                  <label for="account-first-name" class="visually-hidden">名字（必填）</label>
+                  <input id="account-first-name" name="firstName" class="form-control" placeholder="名字（必填）" required>
+                </div>
+              </div>
+            </fieldset>
+            <div class="edit-field account-contact-field">
+              <label for="account-contact-email">電子郵件</label>
+              <label class="account-inline-option"><input class="form-check-input" id="account-contact-same" type="checkbox">與登入帳號相同</label>
+              <input id="account-contact-email" name="contactEmail" type="email" class="form-control" placeholder="輸入電子郵件" required>
             </div>
             <div class="edit-field account-editor-status" id="account-editor-status" hidden>
               <label for="account-edit-status">帳號狀態</label>
@@ -1091,10 +1130,13 @@
                 <option value="disabled">停用</option>
               </select>
             </div>
+            <div id="account-password-actions" class="account-editor-status" hidden>
+              <button class="btn" type="button" id="account-reset-password"><svg class="icon" aria-hidden="true"><use href="#key" /></svg>重設密碼</button>
+            </div>
           </div>
           <footer class="drawer-footer">
             <button class="btn" type="button" data-close-account>取消</button>
-            <button class="btn primary" type="submit">儲存帳號</button>
+            <button class="btn primary" type="submit" id="account-save">儲存帳號</button>
           </footer>
         </form>
         <form id="account-confirmation" class="drawer-form" hidden>
@@ -1116,6 +1158,28 @@
             <button class="btn" id="account-confirm-submit" type="submit"></button>
           </footer>
         </form>
+        <div id="account-password-result" class="drawer-form" hidden>
+          <div class="drawer-body">
+            <div class="edit-field">
+              <label for="account-result-password" id="account-result-label"></label>
+              <div class="account-password-row">
+                <div class="account-password-field">
+                  <input class="form-control" id="account-result-password" type="password" readonly autocomplete="off">
+                  <button class="account-password-toggle" type="button" aria-label="顯示密碼" aria-pressed="false"
+                    aria-controls="account-result-password" data-account-password-toggle>
+                    <svg class="icon" aria-hidden="true"><use href="#eye" /></svg>
+                  </button>
+                </div>
+                <button class="btn" type="button" id="account-copy-password"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span>複製密碼</span></button>
+              </div>
+              <p class="account-password-feedback" id="account-copy-feedback" role="status"></p>
+            </div>
+            <p class="customer-notice">請先複製密碼再按「完成」。關閉後，這組密碼將不再顯示。</p>
+          </div>
+          <footer class="drawer-footer">
+            <button class="btn primary" type="button" data-close-account>完成</button>
+          </footer>
+        </div>
       </div>
     </div>
   </div>
@@ -1262,7 +1326,7 @@
   <script src="js/models.js" defer></script>
   <script src="js/list-pagination.js?v=list-pagination-1" defer></script>
   <script src="js/create-model.js?v=list-pagination-1" defer></script>
-  <script src="js/accounts.js?v=list-pagination-1" defer></script>
+  <script src="js/accounts.js?v=account-fields-1" defer></script>
   <script src="js/industries.js?v=list-pagination-1" defer></script>
   <script src="js/customers.js?v=customer-project-1" defer></script>
   <script src="js/registry.js?v=customer-project-1" defer></script>

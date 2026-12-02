@@ -1806,14 +1806,111 @@ body:has(dialog.registry-drawer[open], .registry-drawer.modal:not([hidden])) {
   }
 }
 
-#account-role,
 #account-edit-status {
   max-width: 320px;
+}
+
+.account-field-group legend {
+  float: none;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.account-role-options,
+label.account-inline-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.account-role-options {
+  gap: 8px 20px;
+}
+
+label.account-inline-option {
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.account-inline-option .form-check-input {
+  margin: 0;
+}
+
+.account-inline-option .form-check-input:checked {
+  border-color: var(--blue);
+  background-color: var(--blue);
+}
+
+.account-name-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.account-contact-field .form-control[readonly] {
+  background: var(--bg);
 }
 
 .account-editor-status {
   border-top: 1px solid var(--line);
   padding-top: 16px;
+}
+
+.account-password-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-password-field {
+  position: relative;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.account-password-field .form-control {
+  min-height: 40px;
+  padding-inline-end: 44px;
+}
+
+.account-password-toggle {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  display: grid;
+  width: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.account-password-toggle:not(:disabled):hover {
+  color: var(--blue);
+}
+
+.account-password-toggle:disabled {
+  opacity: .5;
+}
+
+.account-password-toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.account-password-feedback {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account-password-feedback:empty {
+  position: absolute;
+  margin: 0;
 }
 
 #account-confirmation .withdraw-details {
