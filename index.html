@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=model-detail-1">
+  <link rel="stylesheet" href="css/registry.css?v=sidebar-profile-1">
 </head>
 
 <body>
@@ -111,6 +111,9 @@
       <rect x="8" y="8" width="12" height="12" rx="2" />
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
     </symbol>
+    <symbol id="logout" viewBox="0 0 24 24">
+      <path d="M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+    </symbol>
   </svg>
   <div class="shell">
     <aside class="sidebar">
@@ -135,9 +138,18 @@
             <use href="#building" />
           </svg>產業管理</a>
       </nav>
-      <div class="profile"><span class="tile avatar" aria-hidden="true">MR</span>
-        <div><strong>平台管理帳號</strong><br>系統管理員</div>
-      </div>
+      <details class="profile" id="profile-menu">
+        <summary class="profile-trigger">
+          <span class="tile avatar" aria-hidden="true">MR</span>
+          <span><strong>平台管理帳號</strong><br>系統管理員</span>
+          <svg class="icon profile-chevron" aria-hidden="true"><use href="#down" /></svg>
+        </summary>
+        <div class="profile-menu">
+          <a class="profile-logout" href="login.html">
+            <svg class="icon" aria-hidden="true"><use href="#logout" /></svg>登出
+          </a>
+        </div>
+      </details>
     </aside>
     <main>
       <nav class="crumb" aria-label="頁面路徑">
@@ -1167,7 +1179,7 @@
   <script src="js/accounts.js?v=industry-management-1" defer></script>
   <script src="js/industries.js?v=industry-management-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
-  <script src="js/registry.js?v=model-detail-1" defer></script>
+  <script src="js/registry.js?v=sidebar-profile-1" defer></script>
 </body>
 
 </html>

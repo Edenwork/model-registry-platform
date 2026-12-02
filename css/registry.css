@@ -171,15 +171,66 @@ svg.icon {
 }
 
 .profile {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+  position: relative;
   margin-top: auto;
-  padding: 16px 20px 24px;
+  padding: 8px 12px 16px;
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: #073855;
   line-height: 1.4;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  list-style: none;
+}
+
+.profile-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.profile-trigger:hover,
+.profile[open] .profile-trigger {
+  background: var(--nav-active);
+}
+
+.profile-chevron {
+  margin-inline-start: auto;
+}
+
+.profile[open] .profile-chevron {
+  transform: rotate(180deg);
+}
+
+.profile-menu {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 12px;
+  inset-block-end: 100%;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.profile-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.profile-logout:hover {
+  background: var(--nav-active);
+  text-decoration: none;
 }
 
 .avatar {

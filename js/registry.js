@@ -486,5 +486,16 @@ document.querySelector('#download-card').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+const profileMenu = document.getElementById('profile-menu');
+document.addEventListener('click', event => {
+  if (profileMenu.open && !profileMenu.contains(event.target)) profileMenu.open = false;
+});
+profileMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !profileMenu.open) return;
+  event.preventDefault();
+  profileMenu.open = false;
+  profileMenu.querySelector('summary').focus();
+});
+
 renderList();
 showRoute();
