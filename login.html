@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登入｜Model Registry</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/registry.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script src="js/login.js" defer></script>
+</head>
+
+<body>
+  <main class="login-page">
+    <div class="login-content">
+      <header class="login-brand">
+        <span class="tile login-mark">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z" />
+            <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+          </svg>
+        </span>
+        <h1>Model Registry</h1>
+        <p>TAIWAN AI CLOUD ・ 台智雲模型管理平台</p>
+      </header>
+
+      <section class="card login-card" aria-labelledby="login-heading">
+        <header class="login-card-header">
+          <span class="tile">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 1 1 8 0v4" />
+            </svg>
+          </span>
+          <h2 id="login-heading">登入帳號</h2>
+        </header>
+        <form class="login-form" id="login-form" action="index.html">
+          <div class="login-field">
+            <label for="login-account">電子郵件或帳號</label>
+            <input class="form-control" id="login-account" type="text" placeholder="name@twcc.ai"
+              autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <div class="login-field">
+            <div class="login-password-label">
+              <label for="login-password">密碼</label>
+              <button class="login-forgot" id="login-forgot" type="button">忘記密碼？</button>
+            </div>
+            <div class="login-password-field">
+              <input class="form-control" id="login-password" type="password" placeholder="請輸入密碼"
+                autocomplete="current-password" required>
+              <button class="login-password-toggle" id="login-password-toggle" type="button" aria-label="顯示密碼"
+                aria-controls="login-password" aria-pressed="false">
+                <svg class="icon" id="login-eye" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.1 12.6a1.6 1.6 0 0 1 0-1.2 10.75 10.75 0 0 1 19.8 0 1.6 1.6 0 0 1 0 1.2 10.75 10.75 0 0 1-19.8 0Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="icon" id="login-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                  <path d="m3 3 18 18M7.3 7.4a10.75 10.75 0 0 0-5.2 4 1.6 1.6 0 0 0 0 1.2 10.75 10.75 0 0 0 15 4.4M10.8 6.1a10.75 10.75 0 0 1 11.1 5.3 1.6 1.6 0 0 1 0 1.2 10.75 10.75 0 0 1-2 2.9" />
+                  <path d="M9 12a3 3 0 0 0 3 3m2.1-5.1a3 3 0 0 1 .9 2.1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="login-feedback" id="login-feedback" role="status"></p>
+          <button class="btn primary" type="submit">登入</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+
+</html>
