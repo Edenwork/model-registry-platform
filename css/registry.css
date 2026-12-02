@@ -1868,7 +1868,7 @@ label.account-inline-option {
 
 .account-password-field {
   position: relative;
-  flex: 1 1 180px;
+  flex: 1 1 0;
   min-width: 0;
 }
 

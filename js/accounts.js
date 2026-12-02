@@ -13,7 +13,7 @@ const accountContactEmail = accountEditor.elements.contactEmail;
 const accountContactSame = document.getElementById('account-contact-same');
 const accountSave = document.getElementById('account-save');
 const accountInitialPassword = document.getElementById('account-initial-password');
-const accountResetPassword = document.getElementById('account-reset-password');
+const accountGeneratePassword = document.getElementById('account-generate-password');
 const accountPasswordResult = document.getElementById('account-password-result');
 const accountResultPassword = document.getElementById('account-result-password');
 const currentAccountId = 1;
@@ -54,8 +54,7 @@ function showAccountEditor(focusTarget) {
   accountStatusSection.hidden = !activeAccount;
   accountEditStatus.disabled = !activeAccount || activeAccount.id === currentAccountId;
   accountEditStatus.value = activeAccount?.enabled ? 'enabled' : 'disabled';
-  document.getElementById('account-initial-password-section').hidden = Boolean(activeAccount);
-  document.getElementById('account-password-actions').hidden = !activeAccount;
+  accountInitialPassword.placeholder = activeAccount ? '確認重設後顯示新密碼' : '請先產生密碼';
   accountSave.disabled = !activeAccount && !accountInitialPassword.value;
   accountConfirmation.hidden = true;
   accountPasswordResult.hidden = true;
@@ -110,10 +109,10 @@ function accountEditControl(account) {
 
 function dismissAccountModal() {
   if (!accountConfirmation.hidden) {
-    showAccountEditor(accountConfirmationMode === 'password' ? accountResetPassword : accountEditStatus);
+    showAccountEditor(accountConfirmationMode === 'password' ? accountGeneratePassword : accountEditStatus);
   } else if (!accountPasswordResult.hidden && activeAccount) {
     clearAccountPasswordResult();
-    showAccountEditor(accountResetPassword);
+    showAccountEditor(accountGeneratePassword);
   } else {
     closeAccountModal();
   }
@@ -198,8 +197,12 @@ accountEditStatus.addEventListener('change', () => {
   if ((accountEditStatus.value === 'enabled') !== activeAccount.enabled) showAccountConfirmation('status');
 });
 
-document.getElementById('account-generate-password').addEventListener('click', () => {
-  if (accountModal.hidden || accountEditor.hidden || activeAccount) return;
+accountGeneratePassword.addEventListener('click', () => {
+  if (accountModal.hidden || accountEditor.hidden) return;
+  if (activeAccount) {
+    showAccountConfirmation('password');
+    return;
+  }
 
   const regenerated = Boolean(accountInitialPassword.value);
   accountInitialPassword.value = generateAccountPassword();
@@ -207,10 +210,6 @@ document.getElementById('account-generate-password').addEventListener('click', (
   accountPasswordToggle(accountInitialPassword).disabled = false;
   accountSave.disabled = false;
   setText('account-generate-feedback', regenerated ? '已重新產生初始密碼。' : '已產生初始密碼，儲存後可複製。');
-});
-
-accountResetPassword.addEventListener('click', () => {
-  if (!accountModal.hidden && !accountEditor.hidden && activeAccount) showAccountConfirmation('password');
 });
 
 document.getElementById('account-copy-password').addEventListener('click', async () => {

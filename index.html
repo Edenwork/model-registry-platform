@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=account-fields-1">
+  <link rel="stylesheet" href="css/registry.css?v=account-password-row-1">
 </head>
 
 <body>
@@ -1084,7 +1084,7 @@
           <div class="drawer-body">
             <div class="edit-field"><label for="account-email">帳號</label><input id="account-email" name="email"
                 type="email" class="form-control" placeholder="name@example.com" required></div>
-            <div class="edit-field" id="account-initial-password-section" hidden>
+            <div class="edit-field" id="account-password-section">
               <label for="account-initial-password">密碼</label>
               <div class="account-password-row">
                 <div class="account-password-field">
@@ -1129,9 +1129,6 @@
                 <option value="enabled">啟用</option>
                 <option value="disabled">停用</option>
               </select>
-            </div>
-            <div id="account-password-actions" class="account-editor-status" hidden>
-              <button class="btn" type="button" id="account-reset-password"><svg class="icon" aria-hidden="true"><use href="#key" /></svg>重設密碼</button>
             </div>
           </div>
           <footer class="drawer-footer">
@@ -1326,7 +1323,7 @@
   <script src="js/models.js" defer></script>
   <script src="js/list-pagination.js?v=list-pagination-1" defer></script>
   <script src="js/create-model.js?v=list-pagination-1" defer></script>
-  <script src="js/accounts.js?v=account-fields-1" defer></script>
+  <script src="js/accounts.js?v=account-password-row-1" defer></script>
   <script src="js/industries.js?v=list-pagination-1" defer></script>
   <script src="js/customers.js?v=customer-project-1" defer></script>
   <script src="js/registry.js?v=customer-project-1" defer></script>
