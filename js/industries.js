@@ -3,6 +3,10 @@ const industryModal = document.getElementById('industry-modal');
 const industryEditor = document.getElementById('industry-editor');
 const industryName = industryEditor.elements.name;
 const industryRule = industryEditor.elements.rule;
+const industryModelMode = industryEditor.elements.modelMode;
+const industryModelPicker = document.getElementById('industry-model-picker');
+const industryModelOptions = document.getElementById('industry-model-options');
+const industryModelQuery = document.getElementById('industry-model-query');
 const industrySave = industryEditor.querySelector('[type="submit"]');
 const addIndustryButton = document.getElementById('add-industry');
 const industries = [
@@ -17,15 +21,22 @@ const industryRuleLabels = {
 const chinaPublisherCountries = new Set(['中國', '中国', '中華人民共和國', '中华人民共和国', 'china', 'cn', 'chn', 'prc']);
 let editingIndustry;
 let industryTrigger;
+let selectedIndustryModels;
+
+function industryModelRestriction(model, rule) {
+  if (rule === 'restricted' && chinaPublisherCountries.has(model.country.trim().toLowerCase())) {
+    return '不符合產業取用規則';
+  }
+  return model.versions.some(version => version.status === '已上架') ? '' : '目前沒有上架版本';
+}
 
 function renderIndustries() {
-  const publishedModels = modelCatalog.filter(model => model.versions.some(version => version.status === '已上架'));
   industryRows.innerHTML = industries.map(industry => {
     const name = escapeHtml(industry.name);
     const restricted = industry.rule === 'restricted';
-    const availableModels = restricted
-      ? publishedModels.filter(model => !chinaPublisherCountries.has(model.country.trim().toLowerCase()))
-      : publishedModels;
+    const availableModels = modelCatalog.filter(model =>
+      !industryModelRestriction(model, industry.rule) && (industry.modelIds == null || industry.modelIds.includes(model.id))
+    );
     const modelLinks = availableModels.map(model =>
       `<li><a class="pill" href="#model/${escapeHtml(model.id)}">${escapeHtml(model.name)}</a></li>`
     ).join('');
@@ -42,17 +53,56 @@ function updateIndustryEditor() {
   industrySave.disabled = !industryName.value.trim() || !Object.hasOwn(industryRuleLabels, industryRule.value);
 }
 
+function updateIndustryModelCount() {
+  const available = modelCatalog.filter(model =>
+    selectedIndustryModels.has(model.id) && !industryModelRestriction(model, industryRule.value)
+  ).length;
+  const selected = selectedIndustryModels.size;
+  setText('industry-model-count', selected === available
+    ? '已選 ' + selected + ' 個模型'
+    : '已選 ' + selected + ' 個模型，目前可取用 ' + available + ' 個');
+}
+
+function renderIndustryModelPicker() {
+  const custom = industryModelMode.value === 'custom';
+  document.getElementById('industry-model-custom').disabled = !industryRule.value;
+  industryModelPicker.hidden = !custom;
+  if (!custom) return;
+
+  const rule = industryRule.value;
+  selectedIndustryModels ??= new Set(modelCatalog.filter(model => !industryModelRestriction(model, rule)).map(model => model.id));
+  const query = industryModelQuery.value.trim().toLowerCase();
+  const results = modelCatalog.filter(model =>
+    model.name.toLowerCase().includes(query) || model.publisher.toLowerCase().includes(query)
+  );
+  industryModelOptions.innerHTML = results.map(model => {
+    const reason = industryModelRestriction(model, rule);
+    const selected = selectedIndustryModels.has(model.id);
+    return `<li><label>
+      <input class="form-check-input" type="checkbox" value="${escapeHtml(model.id)}"
+        ${selected ? 'checked' : ''} ${reason && !selected ? 'disabled' : ''}>
+      <span>${escapeHtml(model.name)}<small>${reason || escapeHtml(model.publisher)}</small></span>
+    </label></li>`;
+  }).join('');
+  document.getElementById('industry-model-no-results').hidden = results.length > 0;
+  updateIndustryModelCount();
+}
+
 function openIndustryModal(trigger, industry) {
   editingIndustry = industry;
   industryTrigger = trigger;
   industryEditor.reset();
+  industryModelOptions.replaceChildren();
+  selectedIndustryModels = industry?.modelIds == null ? undefined : new Set(industry.modelIds);
   industryName.setCustomValidity('');
   if (industry) {
     industryName.value = industry.name;
     industryRule.value = industry.rule;
   }
+  industryModelMode.value = selectedIndustryModels ? 'custom' : 'auto';
   setText('industry-modal-title', industry ? '編輯產業' : '新增產業');
   updateIndustryEditor();
+  renderIndustryModelPicker();
   industryModal.hidden = false;
   workspaceShell.inert = true;
   industryName.focus();
@@ -64,6 +114,7 @@ function closeIndustryModal(restoreFocus = true) {
   if (restoreFocus) industryTrigger?.focus();
   editingIndustry = undefined;
   industryTrigger = undefined;
+  selectedIndustryModels = undefined;
 }
 
 addIndustryButton.addEventListener('click', () => openIndustryModal(addIndustryButton));
@@ -84,6 +135,24 @@ industryModal.addEventListener('keydown', event => handleAdminModalKeyboard(even
 
 industryName.addEventListener('input', () => industryName.setCustomValidity(''));
 industryEditor.addEventListener('input', updateIndustryEditor);
+industryEditor.addEventListener('change', event => {
+  if (event.target.matches('[name="rule"], [name="modelMode"]')) renderIndustryModelPicker();
+});
+industryModelQuery.addEventListener('input', renderIndustryModelPicker);
+industryModelOptions.addEventListener('change', event => {
+  const checkbox = event.target;
+  const model = modelCatalog.find(item => item.id === checkbox.value);
+  if (!model) return;
+  const restricted = Boolean(industryModelRestriction(model, industryRule.value));
+  if (checkbox.checked && !restricted) selectedIndustryModels.add(model.id);
+  else selectedIndustryModels.delete(model.id);
+  if (restricted) {
+    checkbox.checked = false;
+    checkbox.disabled = true;
+    industryModelQuery.focus();
+  }
+  updateIndustryModelCount();
+});
 
 industryEditor.addEventListener('submit', event => {
   event.preventDefault();
@@ -98,7 +167,8 @@ industryEditor.addEventListener('submit', event => {
   }
 
   const industry = editingIndustry ?? { id: industries.length + 1 };
-  Object.assign(industry, { name, rule });
+  const modelIds = industryModelMode.value === 'custom' ? [...selectedIndustryModels] : null;
+  Object.assign(industry, { name, rule, modelIds });
   if (!editingIndustry) industries.push(industry);
   renderIndustries();
   closeIndustryModal(false);

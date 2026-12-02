@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=industry-model-access-1">
+  <link rel="stylesheet" href="css/registry.css?v=industry-model-picker-1">
 </head>
 
 <body>
@@ -1091,6 +1091,31 @@
                     id="industry-restricted-description">限制查詢與下載發行國籍為中國的模型，以及取得其 Recipe。</small></span>
               </label>
             </fieldset>
+            <fieldset class="industry-rules">
+              <legend>可取用模型</legend>
+              <div class="industry-model-modes">
+                <label class="industry-rule">
+                  <input class="form-check-input" type="radio" name="modelMode" value="auto" checked>
+                  <span><strong>依規則自動納入</strong><small>符合規則的模型，上架後會自動加入。</small></span>
+                </label>
+                <label class="industry-rule">
+                  <input class="form-check-input" id="industry-model-custom" type="radio" name="modelMode" value="custom">
+                  <span><strong>自訂模型清單</strong><small>手動選擇可取用的模型。</small></span>
+                </label>
+              </div>
+              <div class="industry-model-picker" id="industry-model-picker" hidden>
+                <div class="industry-model-toolbar">
+                  <div class="model-search">
+                    <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+                    <input class="form-control" id="industry-model-query" type="search"
+                      aria-label="搜尋模型名稱或發行商" placeholder="搜尋模型名稱或發行商">
+                  </div>
+                  <span id="industry-model-count" role="status"></span>
+                </div>
+                <ul class="industry-model-options" id="industry-model-options" aria-label="模型選項"></ul>
+                <p class="industry-model-empty" id="industry-model-no-results" hidden>查無符合條件的模型。</p>
+              </div>
+            </fieldset>
           </div>
           <footer class="recipe-editor-footer">
             <button class="btn" type="button" data-close-industry>取消</button>
@@ -1178,7 +1203,7 @@
   <script src="js/models.js" defer></script>
   <script src="js/create-model.js?v=readme-preview-1" defer></script>
   <script src="js/accounts.js?v=industry-management-1" defer></script>
-  <script src="js/industries.js?v=industry-model-access-1" defer></script>
+  <script src="js/industries.js?v=industry-model-picker-1" defer></script>
   <script src="js/customers.js?v=customer-detail-1" defer></script>
   <script src="js/registry.js?v=sidebar-profile-1" defer></script>
 </body>
