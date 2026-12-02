@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>模型管理｜Model Registry</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/registry.css?v=list-pagination-1">
+  <link rel="stylesheet" href="css/registry.css?v=right-drawer-1">
 </head>
 
 <body>
@@ -987,21 +987,26 @@
       </div>
     </main>
   </div>
-  <dialog id="preview-dialog" aria-labelledby="dialog-title">
-    <h2 id="dialog-title"></h2>
-    <p id="dialog-copy"></p>
-    <form method="dialog"><button class="btn" type="submit">關閉</button></form>
+  <dialog class="registry-drawer" id="preview-dialog" aria-labelledby="dialog-title">
+    <form class="drawer-form" method="dialog">
+      <header class="drawer-header">
+        <h2 id="dialog-title"></h2>
+        <button class="btn" type="submit" aria-label="關閉">×</button>
+      </header>
+      <div class="drawer-body" tabindex="0"><p id="dialog-copy"></p></div>
+      <footer class="drawer-footer"><button class="btn" type="submit">關閉</button></footer>
+    </form>
   </dialog>
-  <dialog id="recipe-editor-dialog" aria-labelledby="recipe-editor-title">
-    <form id="recipe-editor">
-      <div class="recipe-editor-header">
+  <dialog class="registry-drawer" id="recipe-editor-dialog" aria-labelledby="recipe-editor-title">
+    <form class="drawer-form" id="recipe-editor">
+      <div class="drawer-header">
         <div>
           <h2 id="recipe-editor-title">編輯 Recipe</h2>
           <p id="recipe-editor-context"></p>
         </div>
         <button class="btn" type="button" data-close-recipe aria-label="關閉">×</button>
       </div>
-      <div class="recipe-editor-body">
+      <div class="drawer-body">
         <div class="edit-field"><label for="recipe-name">Recipe 名稱</label><input id="recipe-name" name="name"
             class="form-control" required></div>
         <div class="recipe-editor-grid">
@@ -1015,22 +1020,22 @@
         <div class="edit-field"><label for="recipe-editor-json">Recipe JSON</label><textarea id="recipe-editor-json"
             name="json" class="form-control" rows="9" spellcheck="false" required></textarea></div>
       </div>
-      <div class="recipe-editor-footer">
+      <div class="drawer-footer">
         <button class="btn" type="button" data-close-recipe>取消</button>
         <button class="btn primary" type="submit">儲存變更</button>
       </div>
     </form>
   </dialog>
-  <dialog id="withdraw-dialog" aria-labelledby="withdraw-title" aria-describedby="withdraw-description">
-    <form method="dialog" id="withdraw-form">
-      <header class="recipe-editor-header">
+  <dialog class="registry-drawer" id="withdraw-dialog" aria-labelledby="withdraw-title" aria-describedby="withdraw-description">
+    <form class="drawer-form" method="dialog" id="withdraw-form">
+      <header class="drawer-header">
         <div>
           <h2 id="withdraw-title">確認下架模型版本</h2>
           <p id="withdraw-description">請確認這次操作的模型項目與版本。</p>
         </div>
         <button class="btn" type="submit" value="cancel" aria-label="關閉">×</button>
       </header>
-      <div class="recipe-editor-body">
+      <div class="drawer-body">
         <dl class="withdraw-details">
           <div>
             <dt>模型名稱</dt>
@@ -1046,25 +1051,25 @@
           <p>可在版本資訊查看既有資料。</p>
         </div>
       </div>
-      <footer class="recipe-editor-footer">
+      <footer class="drawer-footer">
         <button class="btn" type="submit" value="cancel" autofocus>取消</button>
         <button class="btn withdraw-confirm" type="submit" value="confirm">確認下架</button>
       </footer>
     </form>
   </dialog>
-  <div id="account-modal" class="modal admin-modal" role="dialog" aria-modal="true"
+  <div id="account-modal" class="modal registry-drawer" role="dialog" aria-modal="true"
     aria-labelledby="account-modal-title" aria-describedby="account-modal-description" hidden>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog">
       <div class="modal-content">
-        <header class="recipe-editor-header">
+        <header class="drawer-header">
           <div>
             <h2 id="account-modal-title"></h2>
             <p id="account-modal-description"></p>
           </div>
           <button class="btn" type="button" data-close-account aria-label="關閉">×</button>
         </header>
-        <form id="account-editor" class="admin-modal-form" hidden>
-          <div class="modal-body recipe-editor-body">
+        <form id="account-editor" class="drawer-form" hidden>
+          <div class="drawer-body">
             <div class="edit-field"><label for="account-name">姓名</label><input id="account-name" name="name"
                 class="form-control" placeholder="輸入姓名" required></div>
             <div class="edit-field"><label for="account-email">登入帳號</label><input id="account-email" name="email"
@@ -1083,13 +1088,13 @@
               </select>
             </div>
           </div>
-          <footer class="recipe-editor-footer">
+          <footer class="drawer-footer">
             <button class="btn" type="button" data-close-account>取消</button>
             <button class="btn primary" type="submit">儲存帳號</button>
           </footer>
         </form>
-        <form id="account-confirmation" class="admin-modal-form" hidden>
-          <div class="modal-body recipe-editor-body">
+        <form id="account-confirmation" class="drawer-form" hidden>
+          <div class="drawer-body">
             <dl class="withdraw-details">
               <div>
                 <dt>姓名</dt>
@@ -1102,7 +1107,7 @@
             </dl>
             <p id="account-confirm-message" class="withdraw-warning"></p>
           </div>
-          <footer class="recipe-editor-footer">
+          <footer class="drawer-footer">
             <button class="btn" type="button" data-close-account>取消</button>
             <button class="btn" id="account-confirm-submit" type="submit"></button>
           </footer>
@@ -1110,16 +1115,16 @@
       </div>
     </div>
   </div>
-  <div id="industry-modal" class="modal admin-modal" role="dialog" aria-modal="true"
+  <div id="industry-modal" class="modal registry-drawer" role="dialog" aria-modal="true"
     aria-labelledby="industry-modal-title" hidden>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog">
       <div class="modal-content">
-        <header class="recipe-editor-header">
+        <header class="drawer-header">
           <h2 id="industry-modal-title"></h2>
           <button class="btn" type="button" data-close-industry aria-label="關閉">×</button>
         </header>
-        <form id="industry-editor" class="admin-modal-form">
-          <div class="modal-body recipe-editor-body">
+        <form id="industry-editor" class="drawer-form">
+          <div class="drawer-body">
             <div class="edit-field">
               <label for="industry-name">產業名稱</label>
               <input id="industry-name" name="name" class="form-control" placeholder="輸入產業名稱" required>
@@ -1165,7 +1170,7 @@
               </div>
             </fieldset>
           </div>
-          <footer class="recipe-editor-footer">
+          <footer class="drawer-footer">
             <button class="btn" type="button" data-close-industry>取消</button>
             <button class="btn primary" type="submit" disabled>儲存產業</button>
           </footer>
@@ -1173,19 +1178,19 @@
       </div>
     </div>
   </div>
-  <div id="customer-modal" class="modal admin-modal" role="dialog" aria-modal="true"
+  <div id="customer-modal" class="modal registry-drawer" role="dialog" aria-modal="true"
     aria-labelledby="customer-modal-title" aria-describedby="customer-modal-context" hidden>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog">
       <div class="modal-content">
-        <header class="recipe-editor-header">
+        <header class="drawer-header">
           <div>
             <h2 id="customer-modal-title"></h2>
             <p id="customer-modal-context"></p>
           </div>
           <button class="btn" type="button" data-close-customer aria-label="關閉">×</button>
         </header>
-        <form id="customer-modal-form" class="admin-modal-form">
-          <div class="modal-body recipe-editor-body">
+        <form id="customer-modal-form" class="drawer-form">
+          <div class="drawer-body">
             <fieldset class="customer-modal-fields" id="customer-edit-fields" hidden disabled>
               <div class="edit-field"><label for="customer-form-name">客戶名稱</label><input class="form-control"
                   id="customer-form-name" name="name" required placeholder="輸入公司或組織名稱"></div>
@@ -1240,7 +1245,7 @@
               <p class="customer-notice">完整金鑰只會在這裡顯示一次。請先複製，再點選「完成」。</p>
             </div>
           </div>
-          <footer class="recipe-editor-footer">
+          <footer class="drawer-footer">
             <button class="btn" type="button" id="customer-modal-cancel" data-close-customer>取消</button>
             <button class="btn primary" type="submit" id="customer-modal-submit"></button>
           </footer>
@@ -1254,7 +1259,7 @@
   <script src="js/accounts.js?v=list-pagination-1" defer></script>
   <script src="js/industries.js?v=list-pagination-1" defer></script>
   <script src="js/customers.js?v=list-pagination-1" defer></script>
-  <script src="js/registry.js?v=list-pagination-1" defer></script>
+  <script src="js/registry.js?v=right-drawer-1" defer></script>
 </body>
 
 </html>

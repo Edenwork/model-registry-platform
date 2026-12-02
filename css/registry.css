@@ -654,22 +654,6 @@ tbody tr:focus-within > * {
   overflow-x: auto;
 }
 
-dialog {
-  width: min(520px, calc(100% - 32px));
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px;
-  color: var(--text);
-}
-
-dialog::backdrop {
-  background: #0d1b305c;
-}
-
-dialog h2 {
-  font-size: 18px;
-}
-
 body:has(#model-detail:not([hidden])) #preview-dialog {
   font-size: 16px;
   line-height: 1.8;
@@ -681,14 +665,10 @@ body:has(#model-detail:not([hidden])) #dialog-title {
   line-height: inherit;
 }
 
-dialog p {
-  margin: 12px 0 18px;
+#dialog-copy {
   color: var(--muted);
-  white-space: pre-line;
-}
-
-dialog form {
-  text-align: right;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1120px) {
@@ -935,48 +915,8 @@ main {
   gap: 16px;
 }
 
-#recipe-editor-dialog {
-  width: min(776px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
-  padding: 0;
-  border-radius: 16px;
-}
-
-#recipe-editor {
-  text-align: left;
-}
-
-.recipe-editor-header,
-.recipe-editor-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 18px 24px;
-}
-
-.recipe-editor-header h2 {
-  font-size: 22px;
-}
-
-.recipe-editor-header p {
-  margin: 6px 0 0;
-}
-
-.recipe-editor-body {
-  display: grid;
-  gap: 16px;
-  padding: 18px 24px 24px;
-  border-block: 1px solid var(--line);
-}
-
 .recipe-editor-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.recipe-editor-footer {
-  justify-content: flex-end;
-  background: var(--bg);
 }
 
 #recipe-editor-json {
@@ -988,22 +928,6 @@ main {
   .recipe-editor-grid {
     grid-template-columns: 1fr;
   }
-}
-
-#withdraw-dialog {
-  width: min(676px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
-  padding: 0;
-  border-radius: 16px;
-}
-
-#withdraw-form {
-  text-align: left;
-}
-
-#withdraw-dialog .recipe-editor-body {
-  gap: 28px;
-  padding-block: 26px 42px;
 }
 
 .withdraw-details {
@@ -1748,48 +1672,138 @@ main {
   overflow-wrap: anywhere;
 }
 
-.admin-modal.modal {
-  display: block;
-  background: #0d1b305c;
+.registry-drawer {
+  --drawer-width: 560px;
+  --drawer-backdrop: #0d1b305c;
 }
 
-.admin-modal .modal-dialog {
-  width: min(776px, calc(100% - 32px));
+:is(dialog.registry-drawer, .registry-drawer .modal-dialog) {
+  width: min(100%, var(--drawer-width));
   max-width: none;
-  margin-inline: auto;
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
 }
 
-#account-modal:has(#account-editor[hidden]) .modal-dialog {
-  width: min(676px, calc(100% - 32px));
+dialog.registry-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  padding: 0;
 }
 
-.admin-modal .modal-content {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+dialog.registry-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.registry-drawer::backdrop,
+.registry-drawer.modal {
+  background: var(--drawer-backdrop);
+}
+
+.registry-drawer.modal {
+  display: block;
   overflow: hidden;
 }
 
-.admin-modal .recipe-editor-header {
-  flex-shrink: 0;
+.registry-drawer .modal-content {
+  height: 100%;
 }
 
-.admin-modal .recipe-editor-header h2 {
-  font-weight: 700;
+:is(dialog.registry-drawer, .registry-drawer .modal-content) {
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: -4px 0 16px #0d1b3014;
 }
 
-.admin-modal .recipe-editor-header p {
-  color: var(--muted);
-}
-
-.admin-modal-form {
+.drawer-form {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-height: 0;
 }
 
-.admin-modal .recipe-editor-footer {
-  flex-shrink: 0;
+.drawer-header,
+.drawer-footer {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 24px;
+}
+
+.drawer-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.drawer-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.drawer-body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 24px;
+}
+
+.drawer-body:focus-visible {
+  outline-offset: -3px;
+}
+
+.drawer-footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+body:has(dialog.registry-drawer[open], .registry-drawer.modal:not([hidden])) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.registry-drawer[open],
+  .registry-drawer.modal:not([hidden]) .modal-dialog {
+    animation: drawer-enter 180ms ease-out;
+  }
+
+  @keyframes drawer-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+}
+
+@media (max-width: 576px) {
+  .registry-drawer {
+    --drawer-width: 100%;
+  }
+
+  :is(dialog.registry-drawer, .registry-drawer .modal-content) {
+    border-inline-start: 0;
+  }
+
+  .drawer-header,
+  .drawer-body,
+  .drawer-footer {
+    padding-inline: 16px;
+  }
 }
 
 #account-role,
@@ -1811,10 +1825,6 @@ main {
   border-radius: 8px;
   background: var(--pale-blue);
   color: var(--deep-blue);
-}
-
-body:has(.admin-modal:not([hidden])) {
-  overflow: hidden;
 }
 
 #system-crumb {

@@ -205,6 +205,7 @@ function renderDetail(model, version) {
 }
 
 function showRoute(moveFocus = false) {
+  if (dialog.open) dialog.close();
   if (recipeDialog.open) recipeDialog.close();
   if (withdrawDialog.open) withdrawDialog.close();
   setModelEditing(false);
@@ -571,6 +572,12 @@ profileMenu.addEventListener('keydown', event => {
   profileMenu.open = false;
   profileMenu.querySelector('summary').focus();
 });
+
+for (const drawer of [dialog, recipeDialog, withdrawDialog]) {
+  drawer.addEventListener('click', event => {
+    if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close();
+  });
+}
 
 renderList();
 showRoute();
